@@ -98,7 +98,7 @@ export function WorkspaceShell() {
       >
         <div className={css({ p: '14px 16px', borderBottom: '1px solid', borderColor: 'navy.border' })}>
           <div className={css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center' })}>
-            <span className={css({ bg: 'navy.cta', color: 'ink.primary', fontSize: '11px', fontWeight: 700, px: '8px', py: '2px', borderRadius: 'sm' })}>
+            <span className={css({ bg: 'navy.cta', color: '#FDFCFB', fontSize: '11px', fontWeight: 700, px: '8px', py: '2px', borderRadius: 'sm' })}>
               LIKHI
             </span>
             <span className={css({ fontSize: '11px', fontWeight: 700, color: 'navy.highlight', border: '1px solid', borderColor: 'navy.border', px: '7px', py: '1px', borderRadius: 'sm' })}>
@@ -128,8 +128,8 @@ export function WorkspaceShell() {
                   py: '7px',
                   borderRadius: 'sm',
                   border: '1px solid',
-                  borderColor: activeChannel === ch.id ? 'navy.highlight' : 'transparent',
-                  bg: activeChannel === ch.id ? 'rgba(35, 65, 118, 0.55)' : 'transparent',
+                  borderColor: activeChannel === ch.id ? 'navy.cta' : 'transparent',
+                  bg: activeChannel === ch.id ? 'rgba(35, 65, 118, 0.12)' : 'transparent',
                   color: activeChannel === ch.id ? 'ink.primary' : 'ink.secondary',
                   cursor: 'pointer'
                 })}
@@ -275,7 +275,7 @@ export function WorkspaceShell() {
                 <button
                   type="button"
                   onClick={() => sendMessageMutation.mutate({ channel: 'kt-hub', markKtComplete: true })}
-                  className={css({ bg: 'navy.cta', color: 'ink.primary', border: 'none', borderRadius: 'sm', px: '12px', py: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' })}
+                  className={css({ bg: 'navy.cta', color: '#FDFCFB', border: 'none', borderRadius: 'sm', px: '12px', py: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' })}
                 >
                   Complete KT &amp; Join #live-meet Kick-Off
                 </button>
@@ -296,9 +296,9 @@ export function WorkspaceShell() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18 }}
                 className={css({
-                  bg: m.isUser ? 'rgba(35, 65, 118, 0.35)' : 'navy.surface',
+                  bg: m.isUser ? 'rgba(35, 65, 118, 0.08)' : 'navy.surface',
                   border: '1px solid',
-                  borderColor: speaking ? 'navy.highlight' : m.isUser ? 'navy.highlight' : 'navy.border',
+                  borderColor: speaking ? 'navy.cta' : m.isUser ? 'navy.cta' : 'navy.border',
                   borderRadius: 'md',
                   p: '12px 14px'
                 })}
@@ -378,7 +378,7 @@ export function WorkspaceShell() {
               disabled={sendMessageMutation.isPending}
               className={css({
                 bg: 'navy.cta',
-                color: 'ink.primary',
+                color: '#FDFCFB',
                 border: 'none',
                 borderRadius: 'sm',
                 px: '16px',
@@ -467,9 +467,9 @@ const secondaryBtnStyle = css({
 });
 const checkpointBtnStyle = css({
   bg: 'navy.cta',
-  color: 'ink.primary',
+  color: '#FDFCFB',
   border: '1px solid',
-  borderColor: 'navy.highlight',
+  borderColor: 'navy.cta',
   borderRadius: 'sm',
   px: '12px',
   py: '6px',

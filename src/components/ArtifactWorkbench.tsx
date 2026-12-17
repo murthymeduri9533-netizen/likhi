@@ -122,7 +122,7 @@ export function ArtifactWorkbench() {
             onClick={() => codeMutation.mutate()}
             className={css({
               bg: 'navy.cta',
-              color: 'ink.primary',
+              color: '#FDFCFB',
               border: 'none',
               borderRadius: 'sm',
               px: '10px',
@@ -271,9 +271,9 @@ export function ArtifactWorkbench() {
                 py: '4px',
                 borderRadius: 'sm',
                 border: '1px solid',
-                borderColor: activeTab === t.key ? 'navy.highlight' : 'navy.border',
+                borderColor: activeTab === t.key ? 'navy.cta' : 'navy.border',
                 bg: activeTab === t.key ? 'navy.cta' : 'navy.canvas',
-                color: activeTab === t.key ? 'ink.primary' : 'ink.secondary',
+                color: activeTab === t.key ? '#FDFCFB' : 'ink.secondary',
                 cursor: 'pointer'
               })}
             >
@@ -336,7 +336,7 @@ export function ArtifactWorkbench() {
               disabled={saveMutation.isPending}
               className={css({
                 bg: 'navy.cta',
-                color: 'ink.primary',
+                color: '#FDFCFB',
                 border: 'none',
                 borderRadius: 'sm',
                 py: '8px',
@@ -372,10 +372,10 @@ const cardStyle = css({
   p: '10px'
 });
 const verBadgeStyle = css({
-  bg: 'rgba(35, 65, 118, 0.55)',
-  color: 'navy.highlight',
+  bg: 'rgba(35, 65, 118, 0.1)',
+  color: 'navy.cta',
   border: '1px solid',
-  borderColor: 'navy.highlight',
+  borderColor: 'navy.cta',
   px: '6px',
   py: '1px',
   borderRadius: 'sm',

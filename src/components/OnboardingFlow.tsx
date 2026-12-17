@@ -249,7 +249,7 @@ export function OnboardingFlow({
                       fontWeight: 600,
                       bg: 'transparent',
                       border: 'none',
-                      color: authMode === m ? 'ink.primary' : 'ink.secondary',
+                      color: authMode === m ? '#FDFCFB' : 'ink.secondary',
                       cursor: 'pointer',
                       zIndex: 1
                     })}
@@ -373,7 +373,7 @@ export function OnboardingFlow({
                           transition={{ duration: 0.2 }}
                           style={{
                             height: '100%',
-                            background: pwEvaluation.valid ? '#22C55E' : '#FDFCFB'
+                            background: pwEvaluation.valid ? '#16A34A' : '#234176'
                           }}
                         />
                       </div>
@@ -567,7 +567,7 @@ export function OnboardingFlow({
                           border: '1px solid',
                           borderColor: active ? 'navy.highlight' : 'navy.border',
                           bg: active ? 'navy.cta' : 'navy.canvas',
-                          color: active ? 'ink.primary' : 'ink.secondary',
+                          color: active ? '#FDFCFB' : 'ink.secondary',
                           cursor: 'pointer',
                           transition: 'all 0.16s ease'
                         })}
@@ -678,8 +678,8 @@ export function OnboardingFlow({
                           p: '12px',
                           borderRadius: 'md',
                           border: '1px solid',
-                          borderColor: selected ? 'navy.highlight' : 'navy.border',
-                          bg: selected ? 'rgba(35, 65, 118, 0.55)' : 'navy.canvas',
+                          borderColor: selected ? 'navy.cta' : 'navy.border',
+                          bg: selected ? 'rgba(35, 65, 118, 0.08)' : 'navy.canvas',
                           cursor: 'pointer',
                           transition: 'border-color 0.16s ease'
                         })}
@@ -771,9 +771,9 @@ const badgeStyle = css({
   alignItems: 'center',
   gap: '4px',
   bg: 'navy.cta',
-  color: 'ink.primary',
+  color: '#FDFCFB',
   border: '1px solid',
-  borderColor: 'navy.highlight',
+  borderColor: 'navy.cta',
   fontWeight: 700,
   fontSize: '12px',
   px: '9px',
@@ -801,18 +801,18 @@ const subToggleStyle = css({
 const errorStyle = css({
   p: '10px 12px',
   borderRadius: 'md',
-  bg: 'rgba(239, 68, 68, 0.14)',
+  bg: 'rgba(239, 68, 68, 0.1)',
   border: '1px solid',
   borderColor: 'status.danger',
-  color: '#FCA5A5',
+  color: '#991B1B',
   fontSize: '12.5px'
 });
 const primaryBtnStyle = css({
   width: '100%',
   bg: 'navy.cta',
-  color: 'ink.primary',
+  color: '#FDFCFB',
   border: '1px solid',
-  borderColor: 'navy.highlight',
+  borderColor: 'navy.cta',
   borderRadius: 'md',
   px: '16px',
   py: '10px',

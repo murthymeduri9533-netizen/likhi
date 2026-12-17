@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.5.0`** — Added "Create an account" (New User) with 6-digit email verification & password rules, plus "Welcome back" (Existing User) login flow. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.6.0`** — Crisp `#FDFCFB` white background theme paired with `#0D1127` / `#0F2052` / `#234176` navy accents across all screens. See [`CHANGELOG.md`](./CHANGELOG.md).

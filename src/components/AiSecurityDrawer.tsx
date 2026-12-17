@@ -242,7 +242,7 @@ export function AiSecurityDrawer({ open, onClose }: { open: boolean; onClose: ()
               onClick={() => saveMutation.mutate()}
               className={css({
                 bg: 'navy.cta',
-                color: 'ink.primary',
+                color: '#FDFCFB',
                 border: 'none',
                 borderRadius: 'sm',
                 px: '12px',
@@ -264,7 +264,7 @@ export function AiSecurityDrawer({ open, onClose }: { open: boolean; onClose: ()
 const overlayStyle = css({
   position: 'fixed',
   inset: 0,
-  bg: 'rgba(15, 20, 40, 0.78)',
+  bg: 'rgba(13, 17, 39, 0.45)',
   zIndex: 50,
   display: 'flex',
   alignItems: 'center',

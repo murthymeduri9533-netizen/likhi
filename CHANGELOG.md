@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-17
+### Changed
+- Switched theme to light/white background (`#FDFCFB` canvas, `#F3F5FA` elevated surfaces, `#D6DFED` borders) paired with `#0F2052` / `#234176` primary actions and `#0D1127` crisp ink.
+
 ## [2.5.0] - 2026-12-17
 ### Changed
 - Redesigned auth flow into a clean **New User ("Create an account")** -> **6-digit "Check your email"** verification step -> **Profile Setup**, and **Existing User ("Welcome back")** login screen.
