@@ -30,7 +30,9 @@ likhi/
     ├── use-case-template.md           # Real-time use case specification template
     ├── user-story-template.md         # Agile user story & acceptance criteria template
     ├── raid-log-template.md           # Risks, Assumptions, Issues, Dependencies log
-    └── change-request-template.md     # Scope/timeline/budget change request template
+    ├── change-request-template.md     # Scope/timeline/budget change request template
+    ├── mom-template.md                # Minutes of Meeting & decision log template
+    └── rtm-template.md                # Requirements Traceability Matrix template
 ```
 
 ---
@@ -49,4 +51,4 @@ likhi/
 
 ## Versioning
 
-Current version: **`v0.2.0`** — Added automatic tooling & delivery stack assignment rules and refined role-based simulation guidelines. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v0.3.0`** — Added Documentation, Controls, Version Control & Traceability lifecycle rules, plus MoM and RTM templates. See [`CHANGELOG.md`](./CHANGELOG.md).
