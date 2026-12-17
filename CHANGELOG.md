@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.7.0] - 2026-12-17
+### Added
+- Created `src/components/LikhiCoinLogo.tsx` — a 3D recessed white circular disc with raised outer rim, inner depth shadow, equal-size side-by-side `likhi-emblem.png` + `likhi-wordmark.png`, and Framer Motion 3D roll-from-back (`rotateY: 180 -> 0`) + hover roll animation.
+
 ## [3.6.0] - 2026-12-17
 ### Changed
 - Placed both `likhi-emblem.png` and `likhi-wordmark.png` side by side at equal height inside a left-aligned, white, round glassmorphic container with layered depth shadow in both Login and Workspace views.

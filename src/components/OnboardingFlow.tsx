@@ -10,6 +10,7 @@ import { evaluatePasswordRules } from '@/lib/passwordRules';
 import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ExperienceLevel, LikhiSession, RoleFocus, UserProfile } from '@/types/likhi';
+import { LikhiCoinLogo } from './LikhiCoinLogo';
 
 const TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -264,35 +265,9 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Left-aligned White Glassmorphic Round Container with Both Logos Side by Side (Same Size) */}
+              {/* Left-aligned 3D Recessed Circular Coin Logo with Roll-From-Back Animation */}
               <div className={css({ display: 'flex', justifyContent: 'flex-start', mb: '6px' })}>
-                <div
-                  className={css({
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    px: '16px',
-                    py: '8px',
-                    borderRadius: '999px',
-                    bg: 'rgba(255, 255, 255, 0.82)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255, 255, 255, 0.95)',
-                    boxShadow:
-                      '0 12px 30px rgba(13, 17, 39, 0.16), 0 3px 8px rgba(13, 17, 39, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.95)'
-                  })}
-                >
-                  <img
-                    src="/likhi-emblem.png"
-                    alt="LIKHI Emblem"
-                    className={css({ height: '36px', width: 'auto', objectFit: 'contain' })}
-                  />
-                  <img
-                    src="/likhi-wordmark.png"
-                    alt="LIKHI"
-                    style={{ filter: 'invert(1) hue-rotate(180deg) contrast(1.15)' }}
-                    className={css({ height: '36px', width: 'auto', objectFit: 'contain' })}
-                  />
-                </div>
+                <LikhiCoinLogo size="lg" />
               </div>
 
               <div className={css({ textAlign: 'center' })}>

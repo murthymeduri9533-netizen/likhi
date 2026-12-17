@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.6.0`** — Left-aligned white glassmorphic round logo container with equal-size side-by-side LIKHI emblem + wordmark. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.7.0`** — 3D recessed circular `LikhiCoinLogo` with roll-from-back animation (`rotateY: 180 -> 0`) and equal-size side-by-side logos. See [`CHANGELOG.md`](./CHANGELOG.md).
