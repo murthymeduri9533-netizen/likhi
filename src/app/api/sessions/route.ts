@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { linkUserSession } from '@/lib/authStore';
 import { loadSessions, saveSessions } from '@/lib/sessionStore';
 import { createInitialSession } from '@/lib/simulationEngine';
 import type { RoleFocus, UserProfile } from '@/types/likhi';
@@ -37,6 +38,9 @@ export async function POST(req: NextRequest) {
     });
     sessions[session.id] = session;
     saveSessions(sessions);
+    if (profile?.email) {
+      linkUserSession(profile.email, session.id);
+    }
 
     return NextResponse.json(session, { status: 201 });
   } catch (err) {

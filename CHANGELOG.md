@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-17
+### Added
+- **Backend Authentication & Session Cookies (`src/lib/authStore.ts`, `/api/auth/signup`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`):** `scrypt` password hashing, `httpOnly` HMAC-signed session cookies, and persisted user-to-session routing.
+- **Split-Pane Sign In / Sign Up (`OnboardingFlow.tsx`):** `Framer Motion` `layoutId` tab transitions, `autocomplete` attributes, post-signup routing to Profile & Domain setup, and post-login routing straight to the active workspace when onboarding is complete.
+
 ## [2.1.0] - 2026-12-17
 ### Added
 - **Token Consumption Tracking (`src/lib/tokenTracker.ts`):** Tracks input/output/total tokens and estimated cost per persona, channel, milestone, and session with configurable soft/hard caps.

@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.1.0`** — Added Token Consumption Tracking, BYO-AI (AES-256-GCM in-memory) & Local Laptop AI connector with zero-compromise security, Code-Practice Simulator, and planned AWS VM extensibility hook. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.2.0`** — Added split-pane Sign In / Sign Up with `Framer Motion` `layoutId` transitions, `scrypt` password hashing, `httpOnly` HMAC session cookies, and automatic post-login / post-signup routing. See [`CHANGELOG.md`](./CHANGELOG.md).

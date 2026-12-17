@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
+import { Lock } from 'lucide-react';
 import { css } from 'styled-system/css';
 import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
 import { useLikhiStore } from '@/store/likhiStore';
@@ -18,13 +19,29 @@ const DOMAINS = [
   'CUSTOM'
 ];
 
-export function OnboardingFlow() {
+export function OnboardingFlow({
+  initialStep = 'auth',
+  initialUser = null
+}: {
+  initialStep?: 'auth' | 'profile' | 'domain';
+  initialUser?: { name: string; email: string } | null;
+}) {
   const setSession = useLikhiStore((s) => s.setSession);
-  const [step, setStep] = useState<'login' | 'profile' | 'domain'>('login');
+  const [step, setStep] = useState<'auth' | 'profile' | 'domain'>(initialStep);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
-  // Step 1: Login
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
+  // Step 1: Login / Signup
+  const [email, setEmail] = useState(initialUser?.email || '');
+  const [name, setName] = useState(initialUser?.name || '');
+  const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (initialUser) {
+      setName(initialUser.name);
+      setEmail(initialUser.email);
+      setStep('profile');
+    }
+  }, [initialUser]);
 
   // Step 2: Profile
   const [targetTitle, setTargetTitle] = useState('Junior / Mid-Level BA-PM');
@@ -41,6 +58,37 @@ export function OnboardingFlow() {
   const [roleFocus, setRoleFocus] = useState<RoleFocus | ''>('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const authMutation = useMutation({
+    mutationFn: async () => {
+      const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+      const payload =
+        authMode === 'signup'
+          ? { name: name.trim(), email: email.trim(), password }
+          : { email: email.trim(), password };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Authentication failed');
+      return data as { user: { name: string; email: string }; session: LikhiSession | null };
+    },
+    onSuccess: (data) => {
+      setPassword('');
+      setName(data.user.name);
+      setEmail(data.user.email);
+      if (authMode === 'login' && data.session) {
+        // Post-Login Route: persisted onboarding complete -> workspace
+        setSession(data.session);
+      } else {
+        // Post-Signup or incomplete onboarding -> Profile Setup
+        setStep('profile');
+      }
+    },
+    onError: (err: Error) => setErrorMsg(err.message)
+  });
+
   const createSessionMutation = useMutation({
     mutationFn: async () => {
       const domain = domainChoice === 'CUSTOM' ? customDomain.trim() : domainChoice;
@@ -50,7 +98,8 @@ export function OnboardingFlow() {
         targetTitle: targetTitle.trim(),
         targetSkills: selectedSkills,
         experienceLevel: experienceLevel as ExperienceLevel,
-        interviewScale: experienceLevel === 'Interview-Focused' ? (interviewScale as 'Fresher' | '3+ Years') : null
+        interviewScale:
+          experienceLevel === 'Interview-Focused' ? (interviewScale as 'Fresher' | '3+ Years') : null
       };
       const res = await fetch('/api/sessions', {
         method: 'POST',
@@ -61,12 +110,8 @@ export function OnboardingFlow() {
       if (!res.ok) throw new Error(data.error || 'Onboarding validation failed');
       return data as LikhiSession;
     },
-    onSuccess: (session) => {
-      setSession(session);
-    },
-    onError: (err: Error) => {
-      setErrorMsg(err.message);
-    }
+    onSuccess: (session) => setSession(session),
+    onError: (err: Error) => setErrorMsg(err.message)
   });
 
   const toggleSkill = (skill: string) => {
@@ -75,14 +120,10 @@ export function OnboardingFlow() {
     );
   };
 
-  const handleLoginNext = (e: React.FormEvent) => {
+  const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!name.trim() || !email.trim()) {
-      setErrorMsg('Please enter your name and workspace email to sign in.');
-      return;
-    }
-    setStep('profile');
+    authMutation.mutate();
   };
 
   const handleProfileNext = (e: React.FormEvent) => {
@@ -120,7 +161,7 @@ export function OnboardingFlow() {
             </span>
           </div>
           <div className={stepTrackStyle}>
-            {(['login', 'profile', 'domain'] as const).map((s, idx) => (
+            {(['auth', 'profile', 'domain'] as const).map((s, idx) => (
               <span
                 key={s}
                 className={css({
@@ -135,53 +176,134 @@ export function OnboardingFlow() {
                   color: step === s ? 'ink.primary' : 'ink.muted'
                 })}
               >
-                {idx + 1}. {s === 'login' ? 'Sign In' : s === 'profile' ? 'Profile' : 'Domain & Role'}
+                {idx + 1}. {s === 'auth' ? 'Sign In / Up' : s === 'profile' ? 'Profile' : 'Domain & Role'}
               </span>
             ))}
           </div>
         </div>
 
         <AnimatePresence mode="wait">
-          {step === 'login' && (
-            <motion.form
-              key="login"
+          {step === 'auth' && (
+            <motion.div
+              key="auth"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={TRANSITION}
-              onSubmit={handleLoginNext}
-              className={formStackStyle}
+              className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', alignItems: 'start' })}
             >
-              <div>
-                <h1 className={titleStyle}>Sign in to LIKHI Delivery Workspace</h1>
+              {/* Left Split-Pane Context */}
+              <div className={css({ bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '18px' })}>
+                <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'navy.highlight', fontWeight: 600, mb: '10px' })}>
+                  <Lock size={13} /> Encrypted httpOnly Session Auth
+                </div>
+                <h1 className={titleStyle}>Master Real-World BA &amp; PM Delivery</h1>
                 <p className={subStyle}>
-                  Train across realistic client kick-offs, Knowledge Transfer (KT), multi-agent trade-offs, and 80% milestone gates.
+                  Simulate live client kick-offs, Knowledge Transfer (KT), productive team pushback, versioned artifacts, and 80% milestone gates.
                 </p>
+                <ul className={css({ mt: '14px', pl: '18px', fontSize: '12.5px', color: 'ink.secondary', display: 'flex', flexDirection: 'column', gap: '6px' })}>
+                  <li>Sign Up routes directly into Profile &amp; Domain Auto-Alignment.</li>
+                  <li>Returning Sign In resumes your active workspace automatically.</li>
+                  <li>Zero secret leakage; BYO-AI &amp; Local AI stay isolated per session.</li>
+                </ul>
               </div>
-              <div>
-                <label className={labelStyle}>Full Name</label>
-                <input
-                  className={inputStyle}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Ananya Rao"
-                />
-              </div>
-              <div>
-                <label className={labelStyle}>Workspace Email</label>
-                <input
-                  className={inputStyle}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g., ananya.rao@delivery-sim.io"
-                />
-              </div>
-              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              <button type="submit" className={primaryBtnStyle}>
-                Continue to Profile Setup
-              </button>
-            </motion.form>
+
+              {/* Right Auth Form with layoutId Tab Indicator */}
+              <form onSubmit={handleAuthSubmit} className={formStackStyle}>
+                <div className={css({ display: 'flex', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '4px', position: 'relative' })}>
+                  {(['login', 'signup'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setAuthMode(m);
+                        setErrorMsg('');
+                      }}
+                      className={css({
+                        flex: 1,
+                        position: 'relative',
+                        py: '8px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        bg: 'transparent',
+                        border: 'none',
+                        color: authMode === m ? 'ink.primary' : 'ink.secondary',
+                        cursor: 'pointer',
+                        zIndex: 1
+                      })}
+                    >
+                      {authMode === m && (
+                        <motion.span
+                          layoutId="authTabIndicator"
+                          transition={TRANSITION}
+                          className={css({
+                            position: 'absolute',
+                            inset: 0,
+                            bg: 'navy.cta',
+                            borderRadius: 'sm',
+                            zIndex: -1
+                          })}
+                        />
+                      )}
+                      {m === 'login' ? 'Sign In' : 'Sign Up'}
+                    </button>
+                  ))}
+                </div>
+
+                {authMode === 'signup' && (
+                  <div>
+                    <label className={labelStyle}>Full Name</label>
+                    <input
+                      className={inputStyle}
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g., Ananya Rao"
+                      required
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className={labelStyle}>Workspace Email</label>
+                  <input
+                    className={inputStyle}
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g., ananya.rao@delivery-sim.io"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className={labelStyle}>Password</label>
+                  <input
+                    className={inputStyle}
+                    type="password"
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    required
+                  />
+                </div>
+
+                {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
+                <button
+                  type="submit"
+                  disabled={authMutation.isPending}
+                  className={primaryBtnStyle}
+                >
+                  {authMutation.isPending
+                    ? 'Authenticating...'
+                    : authMode === 'signup'
+                      ? 'Create Account & Start Onboarding'
+                      : 'Sign In to Workspace'}
+                </button>
+              </form>
+            </motion.div>
           )}
 
           {step === 'profile' && (
@@ -277,10 +399,7 @@ export function OnboardingFlow() {
                 )}
               </div>
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              <div className={css({ display: 'flex', justifyContent: 'space-between', gap: '10px' })}>
-                <button type="button" onClick={() => setStep('login')} className={secondaryBtnStyle}>
-                  Back
-                </button>
+              <div className={css({ display: 'flex', justifyContent: 'flex-end', gap: '10px' })}>
                 <button type="submit" className={primaryBtnStyle}>
                   Continue to Domain &amp; Role
                 </button>
@@ -401,7 +520,7 @@ const wrapStyle = css({
   p: '24px'
 });
 const cardStyle = css({
-  maxWidth: '820px',
+  maxWidth: '880px',
   width: '100%',
   bg: 'navy.surface',
   border: '1px solid',

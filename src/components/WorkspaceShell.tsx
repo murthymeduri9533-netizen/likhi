@@ -238,6 +238,16 @@ export function WorkspaceShell() {
             >
               {checkpointMutation.isPending ? 'Evaluating...' : 'Run 80% Checkpoint'}
             </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                setSession(null);
+              }}
+              className={secondaryBtnStyle}
+            >
+              Sign Out
+            </button>
           </div>
         </header>
 
