@@ -230,15 +230,24 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Centered Logo + Big Bold LIKHI Branding */}
-              <div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', mb: '4px' })}>
-                <img
-                  src="/likhi-logo.png"
-                  alt="LIKHI Logo"
-                  className={css({ width: '110px', height: 'auto', objectFit: 'contain', mb: '4px' })}
-                />
-                <div className={css({ fontSize: '32px', fontWeight: 900, letterSpacing: '0.12em', color: 'ink.primary', lineHeight: 1.05 })}>
-                  LIKHI
+              {/* Centered LIKHI Logo (no duplicate text) */}
+              <div className={css({ display: 'flex', justifyContent: 'center', mb: '4px' })}>
+                <div
+                  className={css({
+                    bg: '#0D1127',
+                    borderRadius: '16px',
+                    p: '6px 14px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 6px 18px rgba(13, 17, 39, 0.14)'
+                  })}
+                >
+                  <img
+                    src="/likhi-logo.jpg"
+                    alt="LIKHI"
+                    className={css({ width: '160px', height: 'auto', objectFit: 'contain', borderRadius: '10px' })}
+                  />
                 </div>
               </div>
 

@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.7.0`** — Frosted pill-input Login/Signup card with centered **LIKHI** logo + bold branding and browser tab icon (`src/app/icon.png`). See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.8.0`** — High-contrast dark-background `LIKHI` logo (`public/likhi-logo.jpg` & `src/app/icon.jpg`) with clean login card without duplicate text. See [`CHANGELOG.md`](./CHANGELOG.md).
