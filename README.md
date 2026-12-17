@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.4.0`** — Self-hosted authentic **Sinistre** display font (`public/fonts/Sinistre-*.woff2`) for the `LIKHI` company name + **Open Sans** UI typography. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.5.0`** — Side-by-side LIKHI emblem + wordmark logo, Email + Password auth, and Continue with Google. See [`CHANGELOG.md`](./CHANGELOG.md).

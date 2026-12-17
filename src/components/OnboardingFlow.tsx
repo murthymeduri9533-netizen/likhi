@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, Circle, Eye, EyeOff, Lock, Mail, MailCheck, Smartphone, User } from 'lucide-react';
+import { CheckCircle2, Circle, Eye, EyeOff, Lock, Mail, MailCheck, User } from 'lucide-react';
 import { css } from 'styled-system/css';
 import { setAccessToken } from '@/lib/authClient';
 import { evaluatePasswordRules } from '@/lib/passwordRules';
@@ -30,26 +30,22 @@ export function OnboardingFlow({
 }) {
   const setSession = useLikhiStore((s) => s.setSession);
   const [step, setStep] = useState<'auth' | 'verify' | 'progressive-name' | 'profile' | 'domain'>(initialStep);
-  const [authMethod, setAuthMethod] = useState<'password' | 'otp'>('password');
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
   // Auth fields
   const [email, setEmail] = useState(initialUser?.email || '');
-  const [otpIdentifier, setOtpIdentifier] = useState('');
   const [name, setName] = useState(initialUser?.name || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
-  // OTP state + 30s countdown
-  const [otpSource, setOtpSource] = useState<'signup' | 'passwordless'>('passwordless');
+  // Signup 6-digit email verification state
   const [expectedCode, setExpectedCode] = useState('');
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
-  const [cooldown, setCooldown] = useState(0);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  // OAuth conflict state
-  const [oauthConflictProvider, setOauthConflictProvider] = useState<'google' | 'apple' | null>(null);
+  // Google OAuth conflict state
+  const [googleConflict, setGoogleConflict] = useState(false);
 
   useEffect(() => {
     if (initialUser) {
@@ -58,12 +54,6 @@ export function OnboardingFlow({
       setStep(initialUser.name ? 'profile' : 'progressive-name');
     }
   }, [initialUser]);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
 
   // Step 2: Profile
   const [targetTitle, setTargetTitle] = useState('Junior / Mid-Level BA-PM');
@@ -110,77 +100,27 @@ export function OnboardingFlow({
         if (data.session) setSession(data.session);
         else setStep('profile');
       } else {
-        setOtpSource('signup');
         setExpectedCode(data.verificationCode || '397615');
         setOtpDigits(['', '', '', '', '', '']);
-        setCooldown(30);
         setStep('verify');
       }
     },
     onError: (err: Error) => setErrorMsg(err.message)
   });
 
-  const sendOtpMutation = useMutation({
-    mutationFn: async (identifier: string) => {
-      const res = await fetch('/api/auth/otp/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
-      return data as { simulatedOtp: string; cooldownSeconds: number; identifier: string };
-    },
-    onSuccess: (data) => {
-      setOtpSource('passwordless');
-      setExpectedCode(data.simulatedOtp);
-      setOtpDigits(['', '', '', '', '', '']);
-      setCooldown(data.cooldownSeconds || 30);
-      setStep('verify');
-    },
-    onError: (err: Error) => setErrorMsg(err.message)
-  });
-
-  const verifyOtpMutation = useMutation({
-    mutationFn: async (code: string) => {
-      const res = await fetch('/api/auth/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: otpIdentifier.trim(), code })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Invalid OTP');
-      return data as {
-        user: { name: string; email: string };
-        accessToken: string;
-        needsProfileName: boolean;
-        session: LikhiSession | null;
-      };
-    },
-    onSuccess: (data) => {
-      setAccessToken(data.accessToken);
-      setEmail(data.user.email);
-      setName(data.user.name);
-      if (data.session) setSession(data.session);
-      else if (data.needsProfileName) setStep('progressive-name');
-      else setStep('profile');
-    },
-    onError: (err: Error) => setErrorMsg(err.message)
-  });
-
-  const oauthMutation = useMutation({
-    mutationFn: async ({ provider, linkExisting }: { provider: 'google' | 'apple'; linkExisting?: boolean }) => {
-      const res = await fetch(`/api/auth/oauth/${provider}`, {
+  const googleOauthMutation = useMutation({
+    mutationFn: async (linkExisting?: boolean) => {
+      const res = await fetch('/api/auth/oauth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() || undefined, name: name.trim() || undefined, linkExisting })
       });
       const data = await res.json();
       if (res.status === 409) {
-        setOauthConflictProvider(provider);
+        setGoogleConflict(true);
         throw new Error(data.error);
       }
-      if (!res.ok) throw new Error(data.error || 'OAuth failed');
+      if (!res.ok) throw new Error(data.error || 'Google sign-in failed');
       return data as {
         user: { name: string; email: string };
         accessToken: string;
@@ -189,7 +129,7 @@ export function OnboardingFlow({
       };
     },
     onSuccess: (data) => {
-      setOauthConflictProvider(null);
+      setGoogleConflict(false);
       setAccessToken(data.accessToken);
       setEmail(data.user.email);
       setName(data.user.name);
@@ -234,10 +174,6 @@ export function OnboardingFlow({
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (authMethod === 'otp') {
-      sendOtpMutation.mutate(otpIdentifier.trim());
-      return;
-    }
     if (authMode === 'signup' && !pwEvaluation.valid) {
       setErrorMsg('Please satisfy all password rules before creating your account.');
       return;
@@ -259,8 +195,7 @@ export function OnboardingFlow({
     e.preventDefault();
     const next = Array.from({ length: 6 }, (_, i) => pasted[i] || '');
     setOtpDigits(next);
-    const focusIdx = Math.min(5, pasted.length - 1);
-    otpRefs.current[focusIdx]?.focus();
+    otpRefs.current[Math.min(5, pasted.length - 1)]?.focus();
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -272,12 +207,7 @@ export function OnboardingFlow({
   const handleVerifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    const entered = otpDigits.join('');
-    if (otpSource === 'passwordless') {
-      verifyOtpMutation.mutate(entered);
-      return;
-    }
-    if (entered !== expectedCode) {
+    if (otpDigits.join('') !== expectedCode) {
       setErrorMsg('Verification code does not match. Please enter the 6-digit code.');
       return;
     }
@@ -311,7 +241,12 @@ export function OnboardingFlow({
       >
         {(step === 'profile' || step === 'domain') && (
           <div className={headerRowStyle}>
-            <span className={sinistreLogoStyle}>LIKHI</span>
+            <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '8px' })}>
+              <img src="/likhi-emblem.png" alt="LIKHI Emblem" className={css({ width: '32px', height: 'auto' })} />
+              <div className={css({ bg: '#0D1127', borderRadius: 'sm', px: '8px', py: '4px', display: 'inline-flex' })}>
+                <img src="/likhi-wordmark.png" alt="LIKHI" className={css({ width: '74px', height: 'auto' })} />
+              </div>
+            </div>
             <span className={css({ fontSize: '11.5px', fontWeight: 600, color: 'ink.secondary' })}>
               {step === 'profile' ? 'Step 1 of 2 — Profile Setup' : 'Step 2 of 2 — Domain & Role'}
             </span>
@@ -321,7 +256,7 @@ export function OnboardingFlow({
         <AnimatePresence mode="wait">
           {step === 'auth' && (
             <motion.form
-              key={`auth-${authMethod}-${authMode}`}
+              key={`auth-${authMode}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -329,183 +264,141 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Centered Single Emblem + Sinistre-style LIKHI Wordmark */}
-              <div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', mb: '2px' })}>
+              {/* Side-by-Side Emblem + Uploaded Wordmark Logo */}
+              <div className={css({ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', mb: '4px' })}>
                 <img
                   src="/likhi-emblem.png"
-                  alt="LIKHI Logo"
-                  className={css({ width: '78px', height: 'auto', objectFit: 'contain' })}
+                  alt="LIKHI Emblem"
+                  className={css({ width: '58px', height: 'auto', objectFit: 'contain' })}
                 />
-                <div className={sinistreLogoStyle}>LIKHI</div>
-              </div>
-
-              {/* Unified Entry Method Switcher: Email+Password vs Passwordless OTP */}
-              <div className={css({ display: 'flex', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: '999px', p: '3px', position: 'relative' })}>
-                {([
-                  { id: 'password', label: 'Email & Password' },
-                  { id: 'otp', label: 'Phone / Email OTP' }
-                ] as const).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      setAuthMethod(m.id);
-                      setErrorMsg('');
-                    }}
-                    className={css({
-                      flex: 1,
-                      position: 'relative',
-                      py: '7px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      bg: 'transparent',
-                      border: 'none',
-                      color: authMethod === m.id ? '#FDFCFB' : 'ink.secondary',
-                      cursor: 'pointer',
-                      zIndex: 1
-                    })}
-                  >
-                    {authMethod === m.id && (
-                      <motion.span
-                        layoutId="authMethodIndicator"
-                        transition={TRANSITION}
-                        className={css({ position: 'absolute', inset: 0, bg: 'navy.cta', borderRadius: '999px', zIndex: -1 })}
-                      />
-                    )}
-                    {m.label}
-                  </button>
-                ))}
+                <div
+                  className={css({
+                    bg: '#0D1127',
+                    borderRadius: '14px',
+                    px: '14px',
+                    py: '8px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 4px 14px rgba(13, 17, 39, 0.14)'
+                  })}
+                >
+                  <img
+                    src="/likhi-wordmark.png"
+                    alt="LIKHI"
+                    className={css({ width: '150px', height: 'auto', objectFit: 'contain' })}
+                  />
+                </div>
               </div>
 
               <div className={css({ textAlign: 'center' })}>
                 <h1 className={titleStyle}>
-                  {authMethod === 'otp'
-                    ? 'Sign in with OTP'
-                    : authMode === 'login'
-                      ? 'Welcome back'
-                      : 'Create an account'}
+                  {authMode === 'login' ? 'Welcome back' : 'Create an account'}
                 </h1>
                 <p className={subStyle}>
-                  {authMethod === 'otp'
-                    ? 'Passwordless sign-in. New users are registered automatically.'
-                    : authMode === 'login'
-                      ? 'Please enter your details to sign in.'
-                      : 'Please enter your details to create an account.'}
+                  {authMode === 'login'
+                    ? 'Please enter your details to sign in.'
+                    : 'Please enter your details to create an account.'}
                 </p>
               </div>
 
-              {authMethod === 'otp' ? (
+              {authMode === 'signup' && (
                 <div className={pillWrapStyle}>
                   <input
                     className={pillInputStyle}
-                    value={otpIdentifier}
-                    onChange={(e) => setOtpIdentifier(e.target.value)}
-                    placeholder="Email or Phone number"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Full Name"
                     required
                   />
-                  <Smartphone size={16} className={pillIconStyle} />
+                  <User size={16} className={pillIconStyle} />
                 </div>
-              ) : (
-                <>
+              )}
+
+              <div className={pillWrapStyle}>
+                <input
+                  className={pillInputStyle}
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                  required
+                />
+                <Mail size={16} className={pillIconStyle} />
+              </div>
+
+              <div>
+                <div className={pillWrapStyle}>
+                  <input
+                    className={css({ ...pillInputRaw, pr: '62px' })}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className={css({ position: 'absolute', right: '36px', top: '50%', transform: 'translateY(-50%)', bg: 'transparent', border: 'none', color: 'ink.muted', cursor: 'pointer', display: 'inline-flex' })}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                  <Lock size={16} className={pillIconStyle} />
+                </div>
+
+                <AnimatePresence>
                   {authMode === 'signup' && (
-                    <div className={pillWrapStyle}>
-                      <input
-                        className={pillInputStyle}
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Full Name"
-                        required
-                      />
-                      <User size={16} className={pillIconStyle} />
-                    </div>
-                  )}
-
-                  <div className={pillWrapStyle}>
-                    <input
-                      className={pillInputStyle}
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email"
-                      required
-                    />
-                    <Mail size={16} className={pillIconStyle} />
-                  </div>
-
-                  <div>
-                    <div className={pillWrapStyle}>
-                      <input
-                        className={css({ ...pillInputRaw, pr: '62px' })}
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className={css({ position: 'absolute', right: '36px', top: '50%', transform: 'translateY(-50%)', bg: 'transparent', border: 'none', color: 'ink.muted', cursor: 'pointer', display: 'inline-flex' })}
-                      >
-                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                      <Lock size={16} className={pillIconStyle} />
-                    </div>
-
-                    <AnimatePresence>
-                      {authMode === 'signup' && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={TRANSITION}
+                      className={css({ mt: '10px', p: '10px 14px', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: '14px', overflow: 'hidden' })}
+                    >
+                      <div className={css({ display: 'flex', justifyContent: 'space-between', fontSize: '11px', mb: '6px', color: 'ink.secondary' })}>
+                        <span>Password Rules</span>
+                        <strong className={css({ color: pwEvaluation.valid ? 'status.pass' : 'ink.primary' })}>
+                          {pwEvaluation.score} / {pwEvaluation.rules.length}
+                        </strong>
+                      </div>
+                      <div className={css({ height: '4px', bg: 'navy.surface', borderRadius: 'sm', overflow: 'hidden', mb: '8px' })}>
                         <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={TRANSITION}
-                          className={css({ mt: '10px', p: '10px 14px', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: '14px', overflow: 'hidden' })}
-                        >
-                          <div className={css({ display: 'flex', justifyContent: 'space-between', fontSize: '11px', mb: '6px', color: 'ink.secondary' })}>
-                            <span>Password Rules</span>
-                            <strong className={css({ color: pwEvaluation.valid ? 'status.pass' : 'ink.primary' })}>
-                              {pwEvaluation.score} / {pwEvaluation.rules.length}
-                            </strong>
-                          </div>
-                          <div className={css({ height: '4px', bg: 'navy.surface', borderRadius: 'sm', overflow: 'hidden', mb: '8px' })}>
-                            <motion.div
-                              animate={{ width: `${(pwEvaluation.score / pwEvaluation.rules.length) * 100}%` }}
-                              transition={{ duration: 0.2 }}
-                              style={{ height: '100%', background: pwEvaluation.valid ? '#16A34A' : '#234176' }}
-                            />
-                          </div>
-                          {pwEvaluation.rules.map((r) => (
-                            <div key={r.id} className={css({ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: r.passed ? 'status.pass' : 'ink.muted', mb: '2px' })}>
-                              {r.passed ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                              <span>{r.label}</span>
-                            </div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  {authMode === 'login' && (
-                    <label className={css({ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'ink.secondary', cursor: 'pointer', pl: '4px' })}>
-                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-                      Remember me
-                    </label>
+                          animate={{ width: `${(pwEvaluation.score / pwEvaluation.rules.length) * 100}%` }}
+                          transition={{ duration: 0.2 }}
+                          style={{ height: '100%', background: pwEvaluation.valid ? '#16A34A' : '#234176' }}
+                        />
+                      </div>
+                      {pwEvaluation.rules.map((r) => (
+                        <div key={r.id} className={css({ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: r.passed ? 'status.pass' : 'ink.muted', mb: '2px' })}>
+                          {r.passed ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                          <span>{r.label}</span>
+                        </div>
+                      ))}
+                    </motion.div>
                   )}
-                </>
+                </AnimatePresence>
+              </div>
+
+              {authMode === 'login' && (
+                <label className={css({ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'ink.secondary', cursor: 'pointer', pl: '4px' })}>
+                  <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                  Remember me
+                </label>
               )}
 
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              {oauthConflictProvider && (
+              {googleConflict && (
                 <button
                   type="button"
-                  onClick={() => oauthMutation.mutate({ provider: oauthConflictProvider, linkExisting: true })}
+                  onClick={() => googleOauthMutation.mutate(true)}
                   className={secondaryBtnStyle}
                 >
-                  Confirm Link {oauthConflictProvider.toUpperCase()} to Existing Account
+                  Confirm Link Google to Existing Account
                 </button>
               )}
 
@@ -513,56 +406,42 @@ export function OnboardingFlow({
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 type="submit"
-                disabled={authMutation.isPending || sendOtpMutation.isPending}
+                disabled={authMutation.isPending}
                 className={pillBtnStyle}
               >
-                {authMutation.isPending || sendOtpMutation.isPending
+                {authMutation.isPending
                   ? 'Please wait...'
-                  : authMethod === 'otp'
-                    ? 'Send 6-digit OTP'
-                    : authMode === 'signup'
-                      ? 'Send email code'
-                      : 'Sign in'}
+                  : authMode === 'signup'
+                    ? 'Create account'
+                    : 'Sign in'}
               </motion.button>
 
-              {/* Social OAuth Divider + Buttons */}
               <div className={css({ textAlign: 'center', fontSize: '11px', color: 'ink.muted' })}>OR</div>
-              <div className={css({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' })}>
-                <button
-                  type="button"
-                  onClick={() => oauthMutation.mutate({ provider: 'google' })}
-                  className={socialBtnStyle}
-                >
-                  Continue with Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => oauthMutation.mutate({ provider: 'apple' })}
-                  className={socialBtnStyle}
-                >
-                  Continue with Apple
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => googleOauthMutation.mutate(false)}
+                className={socialBtnStyle}
+              >
+                Continue with Google
+              </button>
 
-              {authMethod === 'password' && (
-                <div className={css({ textAlign: 'center', fontSize: '12.5px', color: 'ink.secondary', pt: '2px' })}>
-                  {authMode === 'login' ? (
-                    <>
-                      Don&apos;t have an account?{' '}
-                      <button type="button" onClick={() => { setAuthMode('signup'); setErrorMsg(''); }} className={linkBtnStyle}>
-                        Create Account
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      Already have an account?{' '}
-                      <button type="button" onClick={() => { setAuthMode('login'); setErrorMsg(''); }} className={linkBtnStyle}>
-                        Sign in
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+              <div className={css({ textAlign: 'center', fontSize: '12.5px', color: 'ink.secondary', pt: '2px' })}>
+                {authMode === 'login' ? (
+                  <>
+                    Don&apos;t have an account?{' '}
+                    <button type="button" onClick={() => { setAuthMode('signup'); setErrorMsg(''); }} className={linkBtnStyle}>
+                      Create Account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <button type="button" onClick={() => { setAuthMode('login'); setErrorMsg(''); }} className={linkBtnStyle}>
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </div>
             </motion.form>
           )}
 
@@ -576,21 +455,13 @@ export function OnboardingFlow({
               onSubmit={handleVerifySubmit}
               className={formStackStyle}
             >
-              <button
-                type="button"
-                onClick={() => setStep('auth')}
-                className={css({ display: 'inline-flex', alignItems: 'center', gap: '5px', bg: 'transparent', border: 'none', color: 'ink.secondary', fontSize: '12px', fontWeight: 600, cursor: 'pointer', alignSelf: 'flex-start', p: 0 })}
-              >
-                <ArrowLeft size={14} /> Edit Email / Phone
-              </button>
-
               <div className={css({ textAlign: 'center' })}>
                 <div className={css({ display: 'inline-flex', p: '10px', borderRadius: '999px', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', mb: '8px', color: 'navy.highlight' })}>
                   <MailCheck size={20} />
                 </div>
-                <h1 className={titleStyle}>Check your {otpSource === 'passwordless' ? 'inbox / SMS' : 'email'}</h1>
+                <h1 className={titleStyle}>Check your email</h1>
                 <p className={subStyle}>
-                  Enter the 6-digit code sent to <strong className={css({ color: 'ink.primary' })}>{otpSource === 'passwordless' ? otpIdentifier : email}</strong>
+                  Enter the 6-digit code sent to <strong className={css({ color: 'ink.primary' })}>{email}</strong>
                 </p>
               </div>
 
@@ -630,29 +501,9 @@ export function OnboardingFlow({
                 </button>
               </div>
 
-              <div className={css({ textAlign: 'center', fontSize: '12px', color: 'ink.muted' })}>
-                {cooldown > 0 ? (
-                  `Resend OTP in ${cooldown}s`
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => sendOtpMutation.mutate(otpSource === 'passwordless' ? otpIdentifier : email)}
-                    className={linkBtnStyle}
-                  >
-                    Resend OTP
-                  </button>
-                )}
-              </div>
-
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              <motion.button
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                type="submit"
-                disabled={verifyOtpMutation.isPending}
-                className={pillBtnStyle}
-              >
-                {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify & Continue'}
+              <motion.button whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} type="submit" className={pillBtnStyle}>
+                Verify &amp; Continue
               </motion.button>
             </motion.form>
           )}
@@ -827,15 +678,6 @@ export function OnboardingFlow({
   );
 }
 
-const sinistreLogoStyle = css({
-  fontFamily: '"Sinistre", var(--font-logo-serif), Georgia, serif',
-  fontSize: '30px',
-  fontWeight: 700,
-  letterSpacing: '0.08em',
-  color: 'ink.primary',
-  lineHeight: 1.05
-});
-
 const inputRaw = {
   width: '100%',
   bg: 'navy.canvas',
@@ -880,5 +722,5 @@ const subToggleStyle = css({ display: 'flex', alignItems: 'center', gap: '14px',
 const errorStyle = css({ p: '9px 14px', borderRadius: '14px', bg: 'rgba(239, 68, 68, 0.1)', border: '1px solid', borderColor: 'status.danger', color: '#991B1B', fontSize: '12px' });
 const pillBtnStyle = css({ width: '100%', bg: 'navy.cta', color: '#FDFCFB', border: 'none', borderRadius: '999px', px: '18px', py: '11px', fontWeight: 600, fontSize: '13.5px', cursor: 'pointer' });
 const secondaryBtnStyle = css({ bg: 'navy.canvas', color: 'ink.secondary', border: '1px solid', borderColor: 'navy.border', borderRadius: '999px', px: '18px', py: '10px', fontWeight: 600, fontSize: '13px', cursor: 'pointer' });
-const socialBtnStyle = css({ bg: 'navy.canvas', color: 'ink.primary', border: '1px solid', borderColor: 'navy.border', borderRadius: '999px', py: '9px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' });
+const socialBtnStyle = css({ width: '100%', bg: 'navy.canvas', color: 'ink.primary', border: '1px solid', borderColor: 'navy.border', borderRadius: '999px', py: '10px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' });
 const linkBtnStyle = css({ bg: 'transparent', border: 'none', color: 'navy.cta', textDecoration: 'underline', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', p: 0 });

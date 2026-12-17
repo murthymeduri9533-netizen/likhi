@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.0] - 2026-12-17
+### Changed
+- Removed **Continue with Apple** and **Phone / Email OTP** login tabs; kept Email + Password (with Google OAuth).
+- Placed `public/likhi-emblem.png` and the uploaded `public/likhi-wordmark.png` (inside a `#0D1127` pill) side by side in both Login and Workspace views, removing the extra text label.
+
 ## [3.4.0] - 2026-12-17
 ### Added
 - Self-hosted the authentic **Sinistre** typeface (`public/fonts/Sinistre-Regular.woff2`, `public/fonts/Sinistre-Bold.woff2`) via `@font-face` in `src/app/globals.css` so the `LIKHI` company name renders in the exact Sinistre display style.
