@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-17
+### Changed
+- Removed `public/likhi-wordmark.png` and replaced it with a crisp vector `LikhiWordmark` component (`src/components/LikhiWordmark.tsx`) matching the exact geometric off-white `LIKHI` + gold `K` stroke + tagline style across Login and Workspace views.
+
 ## [2.9.0] - 2026-12-17
 ### Changed
 - Updated both Login/Signup and Workspace Sidebar to use the new transparent LIKHI emblem (`public/likhi-emblem.png` + `src/app/icon.png`) and LIKHI wordmark (`public/likhi-wordmark.png` in `#0D1127` pill).
