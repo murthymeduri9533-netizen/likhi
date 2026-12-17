@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.12.0] - 2026-12-17
+### Changed
+- Updated both `LikhiCoinLogo` discs (`rollFrom="left"` and `rollFrom="right"`) to physically roll out from behind the center login card (`zIndex: 2` over `zIndex: 1`).
+
 ## [3.11.0] - 2026-12-17
 ### Removed
 - Permanently removed `pip-login/`, `src/components/pip/`, `src/app/pip-login/`, Geist font files, and all Pip Login links.
