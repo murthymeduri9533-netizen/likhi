@@ -1,21 +1,29 @@
 {
   "name": "likhi",
-  "version": "1.0.0",
-  "description": "LIKHI — Interactive Multi-Agent BA & PM Delivery Simulator",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "LIKHI — Interactive Multi-Agent BA & PM IT Delivery Simulator (Next.js + TypeScript + Panda CSS)",
   "scripts": {
-    "start": "node server.js",
-    "test": "node tests/smoke.test.js"
+    "prepare": "panda codegen",
+    "dev": "next dev -p 3030",
+    "build": "panda codegen && next build",
+    "start": "next start -p 3030",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [
-    "business-analyst",
-    "project-manager",
-    "simulator",
-    "multi-agent",
-    "training",
-    "babok",
-    "pmbok",
-    "scrum"
-  ],
-  "license": "MIT"
+  "dependencies": {
+    "@tanstack/react-query": "^5.66.0",
+    "framer-motion": "^12.4.7",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "^0.51.1",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
+  }
 }

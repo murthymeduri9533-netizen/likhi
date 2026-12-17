@@ -1,33 +1,42 @@
-/**
- * Domain scenarios, dynamic team rosters, automatic tooling stacks,
- * and milestone definitions for LIKHI.
- */
+import type {
+  ExperienceLevel,
+  Milestone,
+  RoleFocus,
+  ScenarioConfig,
+  TeamMember,
+  ToolAssignment
+} from '@/types/likhi';
 
-const ROLE_DESCRIPTIONS = {
-  BA: {
+export const ROLE_CARDS: Array<{
+  id: RoleFocus;
+  title: string;
+  summary: string;
+  teamNote: string;
+}> = [
+  {
     id: 'BA',
     title: 'Business Analyst (BA)',
     summary:
       'Focuses on elicitation, real-time use cases, functional & non-functional cases, BRDs/FRDs, user stories, process/gap analysis, acceptance criteria, and BA interviews.',
-    teamNote: 'Joined by a Project Manager, Solution Architect, QA/UAT Lead, and Client Stakeholder.'
+    teamNote: 'Auto-assigns PM, Client Stakeholder, Solution Architect, QA/UAT Lead, Senior BA Mentor & Interview Panel.'
   },
-  PM: {
+  {
     id: 'PM',
     title: 'Project Manager (PM)',
     summary:
       'Focuses on scope, milestones, dependencies, RAID, sprint/release planning, status reporting, change requests, UAT, go-live readiness, and PM interviews.',
-    teamNote: 'Joined by a Delivery Manager, Lead BA, Solution Architect, QA/UAT Lead, and Client Stakeholder.'
+    teamNote: 'Auto-assigns Delivery Manager, Lead BA, Client Stakeholder, Solution Architect, QA/UAT Lead & Interview Panel.'
   },
-  BOTH: {
+  {
     id: 'BOTH',
     title: 'Both (BA + PM)',
     summary:
       'Covers end-to-end BA and PM responsibilities across requirements, planning, change control, UAT, and governance.',
-    teamNote: 'Joined by the Delivery Manager and full cross-functional project team.'
+    teamNote: 'Auto-assigns Delivery Manager and full cross-functional project team.'
   }
-};
+];
 
-const EXPERIENCE_LEVELS = [
+export const EXPERIENCE_OPTIONS: Array<{ id: ExperienceLevel; description: string }> = [
   {
     id: 'Fresher / Beginner',
     description: 'Foundational requirements gathering, real-time use cases, functional cases, and user stories.'
@@ -50,45 +59,96 @@ const EXPERIENCE_LEVELS = [
   }
 ];
 
-const DOMAIN_SCENARIOS = {
+export const SKILL_OPTIONS: string[] = [
+  'Elicitation & stakeholder interviews',
+  'Real-time use cases & functional cases',
+  'BRDs/FRDs & user stories',
+  'Process mapping (BPMN/UML) & gap analysis',
+  'Agile/Scrum or hybrid backlog/sprint/milestone planning',
+  'RAID logs, status reporting & change requests',
+  'UAT coordination, steering reviews & go-live readiness'
+];
+
+const SCENARIOS: Record<string, ScenarioConfig> = {
   'Banking / Financial Services': {
     clientName: 'Meridian Retail Bank',
-    region: 'India / APAC (Multi-currency Digital Lending)',
-    projectTitle: 'Instant Digital Loan Origination & KYC Onboarding Modernization',
-    size: 'Enterprise (16-week release window, 4 cross-functional squads)',
-    deliveryModel: 'Hybrid Agile (2-week Scrum sprints inside a gated regulatory release)',
+    region: 'India / APAC (Digital Lending)',
+    projectTitle: 'Instant Digital Loan Origination & KYC Modernization',
+    size: 'Enterprise (16-week release window, 4 squads)',
+    deliveryModel: 'Hybrid Agile (2-week Scrum sprints + gated release milestones)',
     deliveryRationale:
-      'Loan origination rules and KYC workflows require iterative sprint validation with ops teams, while audit/security sign-offs require gated milestone reviews.',
+      'Loan origination rules require iterative sprint validation with ops teams, while security and audit sign-offs require formal milestone gates.',
     stakeholder: { name: 'Meera Krishnan', title: 'VP, Retail Lending Ops' },
     sponsor: { name: 'Vikramaditya Rao', title: 'SVP, Digital Banking' },
     initialTension:
-      'Meera wants 45-second instant loan pre-approval live in 12 weeks, while the Solution Architect warns legacy core-banking CBS APIs only support batch sync every 15 minutes.'
+      'Meera demands 45-second instant loan pre-approval in Phase 1, while the Solution Architect warns legacy core-banking APIs only support batch sync every 15 minutes.',
+    ktBrief: {
+      systemLandscape: [
+        'Digital Channel Web/App -> API Gateway -> Loan Origination Engine',
+        'Legacy Core Banking System (CBS) — 15-min batch sync constraint',
+        'External KYC Verification Provider (P95 target < 2s)'
+      ],
+      businessDrivers: [
+        'Eliminate manual re-entry for 80% standard retail loan applications',
+        'Provide real-time status visibility to branch & ops supervisors'
+      ],
+      simulatedAssumptions: [
+        'Simulated SLA: 99.9% uptime during business hours (8 AM – 10 PM)',
+        'Simulated Volume: ~12,000 applications/day peak'
+      ]
+    }
   },
   Healthcare: {
     clientName: 'CareBridge Regional Health Network',
     region: 'North America (14 Outpatient Clinics)',
     projectTitle: 'Unified Patient Intake, Insurance Eligibility & Telehealth Scheduling',
     size: 'Mid-to-Large (14-week implementation)',
-    deliveryModel: 'Iterative Agile (2-week sprints with clinical UAT checkpoints)',
+    deliveryModel: 'Iterative Agile (2-week sprints with clinical UAT gates)',
     deliveryRationale:
-      'Clinic front-desk workflows need rapid prototype feedback, while EHR/FHIR integration and privacy controls require structured sprint-end verification.',
+      'Front-desk workflows need rapid clinical feedback, while EHR integration requires structured sprint-end verification.',
     stakeholder: { name: 'Dr. Kavita Nair', title: 'Director of Clinical Operations' },
     sponsor: { name: 'David Chen', title: 'CIO, CareBridge' },
     initialTension:
-      'Clinical Ops demands zero double-entry at reception, but QA flags 11 unmapped payer eligibility error codes that could silently drop patient appointments.'
+      'Clinical Ops wants zero double-entry at reception on Day 1, while QA flags 11 unmapped payer eligibility error codes that could silently drop appointments.',
+    ktBrief: {
+      systemLandscape: [
+        'Patient Intake Portal -> Integration Bus -> EHR Scheduling Core',
+        'Payer Eligibility Clearinghouse API (11 unmapped error codes)'
+      ],
+      businessDrivers: [
+        'Cut average clinic check-in time by 40% (simulated target)',
+        'Zero silent appointment drops on failed eligibility checks'
+      ],
+      simulatedAssumptions: [
+        'Simulated Volume: 4,500 patient check-ins/day across 14 clinics'
+      ]
+    }
   },
   'Retail / E-commerce': {
     clientName: 'VerveStyle Omnichannel Retail',
     region: 'UK & EU (120 Stores + Web/App)',
     projectTitle: 'Buy-Online-Pick-Up-In-Store (BOPIS) & Real-Time Inventory Allocation',
-    size: 'Large Omnichannel Rollout (12-week peak-season deadline)',
+    size: 'Large Omnichannel Rollout (12-week peak deadline)',
     deliveryModel: 'Scrum (2-week sprints, strict MoSCoW scope boxing)',
     deliveryRationale:
-      'Fixed holiday peak deadline requires ruthless Must-Have prioritization and rapid store-pilot feedback.',
+      'Fixed seasonal peak deadline requires ruthless Must-Have prioritization and rapid store-pilot validation.',
     stakeholder: { name: 'Ananya Sharma', title: 'Head of Omnichannel Store Ops' },
     sponsor: { name: 'Marcus Sterling', title: 'Chief Digital Officer' },
     initialTension:
-      'Store Ops wants 2-hour pickup SLA across all 120 stores on Day 1, while the Architect warns POS inventory sync lags by 20 minutes during flash sales.'
+      'Store Ops wants a 2-hour pickup SLA across all 120 stores on Day 1, while the Architect warns store POS inventory sync lags by 20 minutes during flash sales.',
+    ktBrief: {
+      systemLandscape: [
+        'E-commerce Storefront -> Order Management System (OMS)',
+        'Store POS Inventory Ledger (20-min sync lag under peak load)'
+      ],
+      businessDrivers: [
+        'Launch BOPIS before holiday peak without overselling store stock',
+        'Clear fallback rules when store stock is depleted mid-order'
+      ],
+      simulatedAssumptions: [
+        'Simulated Peak: 25,000 orders/day across 120 stores'
+      ]
+    }
   },
   Telecom: {
     clientName: 'AetherTel Mobility',
@@ -97,16 +157,29 @@ const DOMAIN_SCENARIOS = {
     size: 'Enterprise BSS Transformation (18-week Phase 1)',
     deliveryModel: 'Hybrid / SAFe-lite (PI milestones + 2-week delivery sprints)',
     deliveryRationale:
-      'Billing engine cutovers require strict dependency & regression gates alongside iterative customer-portal UX delivery.',
+      'Billing engine cutovers require strict dependency and regression gates alongside iterative portal UX delivery.',
     stakeholder: { name: 'Suresh Menon', title: 'Head of Customer Experience' },
     sponsor: { name: 'Elena Rostova', title: 'VP, BSS Delivery' },
     initialTension:
-      'CX wants mid-cycle plan upgrades live immediately, but Billing/QA warns pro-rata invoice calculation rules are undefined for enterprise family plans.'
+      'CX wants mid-cycle plan upgrades live immediately, while Billing/QA warns pro-rata invoice rules are undefined for enterprise family plans.',
+    ktBrief: {
+      systemLandscape: [
+        'Self-Service Portal -> BSS Orchestrator -> Billing & Rating Engine',
+        'eSIM Provisioning Gateway'
+      ],
+      businessDrivers: [
+        'Reduce call-center plan-change volume by 35% (simulated target)',
+        'Zero billing discrepancies on mid-cycle pro-rata upgrades'
+      ],
+      simulatedAssumptions: [
+        'Simulated Subscriber Base: 1.8M active postpaid lines'
+      ]
+    }
   }
 };
 
-function getScenarioForDomain(domain) {
-  if (DOMAIN_SCENARIOS[domain]) return DOMAIN_SCENARIOS[domain];
+export function getScenarioForDomain(domain: string): ScenarioConfig {
+  if (SCENARIOS[domain]) return SCENARIOS[domain];
   return {
     clientName: `${domain} Enterprise Corp`,
     region: 'Global Multi-Site Operations',
@@ -114,16 +187,29 @@ function getScenarioForDomain(domain) {
     size: 'Mid-to-Large (14-week Phase 1 delivery)',
     deliveryModel: 'Scrum (2-week sprints with formal UAT & Steering gates)',
     deliveryRationale:
-      'Iterative sprints allow early stakeholder validation while milestone gates protect scope, integration quality, and go-live readiness.',
+      'Iterative sprints enable early stakeholder validation while milestone gates protect scope, integration quality, and go-live readiness.',
     stakeholder: { name: 'Meera Krishnan', title: 'Head of Operations' },
     sponsor: { name: 'Vikramaditya Rao', title: 'Executive Sponsor' },
     initialTension:
-      'Operations wants full automation in Phase 1 under a tight deadline, while Architecture and QA flag legacy integration latency and missing exception rules.'
+      'Operations wants full automation in Phase 1 under a tight deadline, while Architecture and QA flag legacy integration latency and missing exception rules.',
+    ktBrief: {
+      systemLandscape: [
+        'Client Web Portal -> API Gateway -> Core Operations Engine',
+        'Legacy System Integration Layer (async fallback required)'
+      ],
+      businessDrivers: [
+        'Eliminate manual handoffs for primary operational workflows',
+        'Enforce end-to-end auditability and exception visibility'
+      ],
+      simulatedAssumptions: [
+        'Simulated Baseline: 14-week Phase 1 delivery window'
+      ]
+    }
   };
 }
 
-function getTeamRoster(roleFocus, scenario) {
-  const base = [
+export function getTeamRoster(roleFocus: RoleFocus, scenario: ScenarioConfig): TeamMember[] {
+  const roster: TeamMember[] = [
     {
       id: 'stakeholder',
       name: scenario.stakeholder.name,
@@ -145,39 +231,39 @@ function getTeamRoster(roleFocus, scenario) {
   ];
 
   if (roleFocus === 'BA') {
-    base.unshift({
+    roster.unshift({
       id: 'pm',
       name: 'Rohan Deshmukh',
       role: 'Project Manager',
       priority: 'Schedule baseline, dependency tracking, scope control, sprint commitments'
     });
-    base.push({
+    roster.push({
       id: 'mentor',
       name: 'Nandini Rao',
       role: 'Senior BA Mentor',
       priority: 'BABOK rigor, real-time use cases, Socratic coaching, 80% quality bar'
     });
   } else if (roleFocus === 'PM') {
-    base.unshift({
+    roster.unshift({
       id: 'dm',
       name: 'Siddharth Kapoor',
       role: 'Delivery Manager',
       priority: 'Margin, RAID governance, escalations, steering readiness, delivery predictability'
     });
-    base.push({
+    roster.push({
       id: 'lead_ba',
       name: 'Kavya Verma',
       role: 'Lead Business Analyst',
       priority: 'BRD/FRD clarity, MoSCoW scope trade-offs, RTM completeness'
     });
   } else {
-    base.unshift({
+    roster.unshift({
       id: 'dm',
       name: 'Siddharth Kapoor',
       role: 'Delivery Manager',
       priority: 'Executive governance, margin/timeline trade-offs, escalation control'
     });
-    base.push({
+    roster.push({
       id: 'mentor',
       name: 'Nandini Rao',
       role: 'Senior BA / Delivery Mentor',
@@ -185,10 +271,10 @@ function getTeamRoster(roleFocus, scenario) {
     });
   }
 
-  return base;
+  return roster;
 }
 
-function getAssignedTooling(roleFocus) {
+export function getAssignedTooling(): ToolAssignment[] {
   return [
     { tool: 'Jira / Azure DevOps', purpose: 'Epics, user stories, sprint backlog, and defect triage' },
     { tool: 'Confluence / Docs', purpose: 'Versioned BRD/FRD, real-time use cases, functional cases, and MoMs' },
@@ -197,7 +283,7 @@ function getAssignedTooling(roleFocus) {
   ];
 }
 
-function getMilestones(roleFocus, experienceLevel) {
+export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceLevel): Milestone[] {
   if (experienceLevel === 'Interview-Focused') {
     return [
       {
@@ -225,8 +311,8 @@ function getMilestones(roleFocus, experienceLevel) {
     return [
       {
         id: 'M1',
-        title: 'Kick-Off, MoM & Initial RAID Baseline',
-        objective: 'Capture Kick-Off MoM (decisions, owners, dates) and baseline initial Risks, Assumptions, Issues & Dependencies.',
+        title: 'KT Alignment, Kick-Off MoM & Initial RAID Baseline',
+        objective: 'Complete KT alignment, capture Kick-Off MoM (decisions, owners, dates), and baseline initial RAID.',
         passBar: 80
       },
       {
@@ -254,8 +340,8 @@ function getMilestones(roleFocus, experienceLevel) {
     return [
       {
         id: 'M1',
-        title: 'Kick-Off Elicitation, MoM & Scope Baseline',
-        objective: 'Run stakeholder discovery, log MoM decisions, and establish MoSCoW scope + initial RAID.',
+        title: 'KT Alignment, Elicitation & Scope Baseline',
+        objective: 'Complete KT, run stakeholder discovery, log MoM decisions, and establish MoSCoW + initial RAID.',
         passBar: 80
       },
       {
@@ -279,12 +365,11 @@ function getMilestones(roleFocus, experienceLevel) {
     ];
   }
 
-  // Default: BA
   return [
     {
       id: 'M1',
-      title: 'Stakeholder Elicitation & Kick-Off MoM',
-      objective: 'Ask targeted discovery questions, surface hidden constraints, and log a structured MoM.',
+      title: 'KT Alignment, Stakeholder Elicitation & Kick-Off MoM',
+      objective: 'Complete KT, ask targeted discovery questions, surface constraints, and log a structured MoM.',
       passBar: 80
     },
     {
@@ -307,12 +392,3 @@ function getMilestones(roleFocus, experienceLevel) {
     }
   ];
 }
-
-module.exports = {
-  ROLE_DESCRIPTIONS,
-  EXPERIENCE_LEVELS,
-  getScenarioForDomain,
-  getTeamRoster,
-  getAssignedTooling,
-  getMilestones
-};

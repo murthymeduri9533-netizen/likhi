@@ -39,22 +39,18 @@ likhi/
 
 ## Quick Start (Run the Application)
 
-Requirements: **Node.js 18+** (zero external dependencies).
+Requirements: **Node.js 18+** and **npm**.
 
 ```bash
-node server.js
+npm install
+npm run build
+npm start
 ```
 
 Then open **http://localhost:3030** in your browser.
-
-To run the automated API & simulation smoke test:
-
-```bash
-node tests/smoke.test.js
-```
 
 ---
 
 ## Versioning
 
-Current version: **`v1.1.0`** — Added shared schemas, modular orchestrator/persona prompts, pluggable Live Meet TTS voice adapter, Jira Kanban board, BPMN/UML flow viewer, UAT/RACI tabs, and 80% rubric progress tracking. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.0.0`** — Next.js App Router + TypeScript + Panda CSS (`#001F3F`, `#003366`, `#005B96`, `#007BFF`, `#AEEEEE`) + Framer Motion + Zustand + TanStack Query, featuring Login -> Profile -> Domain Auto-Alignment & KT Hub, Live Meet TTS, and Versioned Artifact Workbench. See [`CHANGELOG.md`](./CHANGELOG.md).

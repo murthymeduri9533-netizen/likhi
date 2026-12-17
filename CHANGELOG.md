@@ -5,6 +5,16 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-17
+### Changed
+- Migrated full-stack application to **Next.js App Router + TypeScript + Panda CSS** (no Tailwind CSS), **Framer Motion**, **Zustand**, and **TanStack Query**.
+- Applied deep-navy design token palette (`#001F3F`, `#003366`, `#005B96`, `#007BFF`, `#AEEEEE`) with collapsible sidebar and `1px` hairline structural framing.
+
+### Added
+- 3-step onboarding flow: **Login** -> **User Profile & Multi-Select Skills** -> **Domain & Role Auto-Alignment**.
+- Dedicated **Onboarding, Project Alignment & KT Hub** (`#kt-hub`).
+- TypeScript `ttsAdapter.ts` with active speaker indicator in `#live-meet`.
+
 ## [1.1.0] - 2026-12-17
 ### Added
 - Shared schemas in `src/schemas.js` (Artifact Version Control & Milestone Rubric).

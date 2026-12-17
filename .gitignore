@@ -9,3 +9,6 @@ Thumbs.db
 *.tmp
 .env
 data/
+node_modules/
+.next/
+styled-system/

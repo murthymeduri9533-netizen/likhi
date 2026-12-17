@@ -1,0 +1,482 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useMutation } from '@tanstack/react-query';
+import { css } from 'styled-system/css';
+import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
+import { useLikhiStore } from '@/store/likhiStore';
+import type { ExperienceLevel, LikhiSession, RoleFocus, UserProfile } from '@/types/likhi';
+
+const TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
+
+const DOMAINS = [
+  'Banking / Financial Services',
+  'Healthcare',
+  'Retail / E-commerce',
+  'Telecom',
+  'CUSTOM'
+];
+
+export function OnboardingFlow() {
+  const setSession = useLikhiStore((s) => s.setSession);
+  const [step, setStep] = useState<'login' | 'profile' | 'domain'>('login');
+
+  // Step 1: Login
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+
+  // Step 2: Profile
+  const [targetTitle, setTargetTitle] = useState('Junior / Mid-Level BA-PM');
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([
+    'Elicitation & stakeholder interviews',
+    'Real-time use cases & functional cases'
+  ]);
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
+  const [interviewScale, setInterviewScale] = useState<'Fresher' | '3+ Years' | ''>('');
+
+  // Step 3: Domain & Role
+  const [domainChoice, setDomainChoice] = useState('');
+  const [customDomain, setCustomDomain] = useState('');
+  const [roleFocus, setRoleFocus] = useState<RoleFocus | ''>('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const createSessionMutation = useMutation({
+    mutationFn: async () => {
+      const domain = domainChoice === 'CUSTOM' ? customDomain.trim() : domainChoice;
+      const profile: UserProfile = {
+        name: name.trim(),
+        email: email.trim(),
+        targetTitle: targetTitle.trim(),
+        targetSkills: selectedSkills,
+        experienceLevel: experienceLevel as ExperienceLevel,
+        interviewScale: experienceLevel === 'Interview-Focused' ? (interviewScale as 'Fresher' | '3+ Years') : null
+      };
+      const res = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile, domain, roleFocus })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Onboarding validation failed');
+      return data as LikhiSession;
+    },
+    onSuccess: (session) => {
+      setSession(session);
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+    }
+  });
+
+  const toggleSkill = (skill: string) => {
+    setSelectedSkills((prev) =>
+      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
+    );
+  };
+
+  const handleLoginNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (!name.trim() || !email.trim()) {
+      setErrorMsg('Please enter your name and workspace email to sign in.');
+      return;
+    }
+    setStep('profile');
+  };
+
+  const handleProfileNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (selectedSkills.length === 0) {
+      setErrorMsg('Select at least one target competency.');
+      return;
+    }
+    if (!experienceLevel) {
+      setErrorMsg('Select your Experience Level.');
+      return;
+    }
+    if (experienceLevel === 'Interview-Focused' && !interviewScale) {
+      setErrorMsg('Select Interview Scale (Fresher or 3+ Years).');
+      return;
+    }
+    setStep('domain');
+  };
+
+  const handleLaunch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    createSessionMutation.mutate();
+  };
+
+  return (
+    <div className={wrapStyle}>
+      <div className={cardStyle}>
+        <div className={headerRowStyle}>
+          <div className={css({ display: 'flex', alignItems: 'center', gap: '10px' })}>
+            <span className={badgeStyle}>LIKHI</span>
+            <span className={css({ fontSize: '12px', color: 'navy.highlight', fontWeight: 600 })}>
+              IT DELIVERY SIMULATOR
+            </span>
+          </div>
+          <div className={stepTrackStyle}>
+            {(['login', 'profile', 'domain'] as const).map((s, idx) => (
+              <span
+                key={s}
+                className={css({
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  px: '8px',
+                  py: '3px',
+                  borderRadius: 'sm',
+                  border: '1px solid',
+                  borderColor: step === s ? 'navy.highlight' : 'navy.border',
+                  bg: step === s ? 'navy.cta' : 'navy.canvas',
+                  color: step === s ? 'ink.primary' : 'ink.muted'
+                })}
+              >
+                {idx + 1}. {s === 'login' ? 'Sign In' : s === 'profile' ? 'Profile' : 'Domain & Role'}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          {step === 'login' && (
+            <motion.form
+              key="login"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={TRANSITION}
+              onSubmit={handleLoginNext}
+              className={formStackStyle}
+            >
+              <div>
+                <h1 className={titleStyle}>Sign in to LIKHI Delivery Workspace</h1>
+                <p className={subStyle}>
+                  Train across realistic client kick-offs, Knowledge Transfer (KT), multi-agent trade-offs, and 80% milestone gates.
+                </p>
+              </div>
+              <div>
+                <label className={labelStyle}>Full Name</label>
+                <input
+                  className={inputStyle}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Ananya Rao"
+                />
+              </div>
+              <div>
+                <label className={labelStyle}>Workspace Email</label>
+                <input
+                  className={inputStyle}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g., ananya.rao@delivery-sim.io"
+                />
+              </div>
+              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
+              <button type="submit" className={primaryBtnStyle}>
+                Continue to Profile Setup
+              </button>
+            </motion.form>
+          )}
+
+          {step === 'profile' && (
+            <motion.form
+              key="profile"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={TRANSITION}
+              onSubmit={handleProfileNext}
+              className={formStackStyle}
+            >
+              <div>
+                <h1 className={titleStyle}>Profile, Competencies &amp; Experience</h1>
+                <p className={subStyle}>
+                  LIKHI automatically assigns realistic delivery tools—no tool configuration required.
+                </p>
+              </div>
+              <div>
+                <label className={labelStyle}>Current / Target Title</label>
+                <input
+                  className={inputStyle}
+                  value={targetTitle}
+                  onChange={(e) => setTargetTitle(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={labelStyle}>Target Skill Set (Multi-select)</label>
+                <div className={chipGridStyle}>
+                  {SKILL_OPTIONS.map((skill) => {
+                    const active = selectedSkills.includes(skill);
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        onClick={() => toggleSkill(skill)}
+                        className={css({
+                          textAlign: 'left',
+                          fontSize: '12px',
+                          p: '8px 10px',
+                          borderRadius: 'md',
+                          border: '1px solid',
+                          borderColor: active ? 'navy.highlight' : 'navy.border',
+                          bg: active ? 'navy.cta' : 'navy.canvas',
+                          color: active ? 'ink.primary' : 'ink.secondary',
+                          cursor: 'pointer',
+                          transition: 'all 0.16s ease'
+                        })}
+                      >
+                        {active ? '✓ ' : '+ '}
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <label className={labelStyle}>Experience Level</label>
+                <select
+                  className={inputStyle}
+                  value={experienceLevel}
+                  onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}
+                >
+                  <option value="">-- Select Experience Level --</option>
+                  {EXPERIENCE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.id}
+                    </option>
+                  ))}
+                </select>
+                {experienceLevel && (
+                  <p className={css({ fontSize: '12px', color: 'ink.secondary', mt: '6px' })}>
+                    {EXPERIENCE_OPTIONS.find((x) => x.id === experienceLevel)?.description}
+                  </p>
+                )}
+                {experienceLevel === 'Interview-Focused' && (
+                  <div className={subToggleStyle}>
+                    <span className={css({ fontSize: '12px', fontWeight: 600, color: 'navy.highlight' })}>
+                      Interview Scale:
+                    </span>
+                    {(['Fresher', '3+ Years'] as const).map((sc) => (
+                      <label key={sc} className={css({ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', cursor: 'pointer' })}>
+                        <input
+                          type="radio"
+                          name="interviewScale"
+                          checked={interviewScale === sc}
+                          onChange={() => setInterviewScale(sc)}
+                        />
+                        {sc}
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
+              <div className={css({ display: 'flex', justifyContent: 'space-between', gap: '10px' })}>
+                <button type="button" onClick={() => setStep('login')} className={secondaryBtnStyle}>
+                  Back
+                </button>
+                <button type="submit" className={primaryBtnStyle}>
+                  Continue to Domain &amp; Role
+                </button>
+              </div>
+            </motion.form>
+          )}
+
+          {step === 'domain' && (
+            <motion.form
+              key="domain"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={TRANSITION}
+              onSubmit={handleLaunch}
+              className={formStackStyle}
+            >
+              <div>
+                <h1 className={titleStyle}>Domain &amp; Primary Role Focus</h1>
+                <p className={subStyle}>
+                  Confirming locks one client scenario, delivery model, KT brief, and cross-functional team.
+                </p>
+              </div>
+              <div>
+                <label className={labelStyle}>Industry Domain</label>
+                <select
+                  className={inputStyle}
+                  value={domainChoice}
+                  onChange={(e) => setDomainChoice(e.target.value)}
+                >
+                  <option value="">-- Select Domain --</option>
+                  {DOMAINS.map((d) => (
+                    <option key={d} value={d}>
+                      {d === 'CUSTOM' ? 'Other (Specify below)' : d}
+                    </option>
+                  ))}
+                </select>
+                {domainChoice === 'CUSTOM' && (
+                  <input
+                    className={css({ ...inputRaw, mt: '8px' })}
+                    value={customDomain}
+                    onChange={(e) => setCustomDomain(e.target.value)}
+                    placeholder="Enter custom industry (e.g., Insurance, Logistics, EdTech)"
+                  />
+                )}
+              </div>
+              <div>
+                <label className={labelStyle}>Primary Role Focus</label>
+                <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' })}>
+                  {ROLE_CARDS.map((card) => {
+                    const selected = roleFocus === card.id;
+                    return (
+                      <div
+                        key={card.id}
+                        onClick={() => setRoleFocus(card.id)}
+                        className={css({
+                          p: '12px',
+                          borderRadius: 'md',
+                          border: '1px solid',
+                          borderColor: selected ? 'navy.highlight' : 'navy.border',
+                          bg: selected ? 'rgba(0, 123, 255, 0.16)' : 'navy.canvas',
+                          cursor: 'pointer',
+                          transition: 'border-color 0.16s ease'
+                        })}
+                      >
+                        <div className={css({ fontSize: '14px', fontWeight: 700, mb: '4px', color: selected ? 'navy.highlight' : 'ink.primary' })}>
+                          {card.title}
+                        </div>
+                        <div className={css({ fontSize: '12px', color: 'ink.secondary', mb: '6px' })}>
+                          {card.summary}
+                        </div>
+                        <div className={css({ fontSize: '11px', color: 'navy.highlight' })}>{card.teamNote}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
+              <div className={css({ display: 'flex', justifyContent: 'space-between', gap: '10px' })}>
+                <button type="button" onClick={() => setStep('profile')} className={secondaryBtnStyle}>
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={createSessionMutation.isPending}
+                  className={primaryBtnStyle}
+                >
+                  {createSessionMutation.isPending ? 'Aligning Scenario & KT...' : 'Auto-Align & Launch Simulator'}
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+const inputRaw = {
+  width: '100%',
+  bg: 'navy.canvas',
+  color: 'ink.primary',
+  border: '1px solid',
+  borderColor: 'navy.border',
+  borderRadius: 'md',
+  px: '12px',
+  py: '9px',
+  fontSize: '14px',
+  outline: 'none'
+};
+
+const wrapStyle = css({
+  minHeight: '100vh',
+  bg: 'navy.canvas',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  p: '24px'
+});
+const cardStyle = css({
+  maxWidth: '820px',
+  width: '100%',
+  bg: 'navy.surface',
+  border: '1px solid',
+  borderColor: 'navy.border',
+  borderRadius: 'lg',
+  p: '28px'
+});
+const headerRowStyle = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '10px',
+  pb: '16px',
+  mb: '18px',
+  borderBottom: '1px solid',
+  borderColor: 'navy.border'
+});
+const badgeStyle = css({
+  bg: 'navy.cta',
+  color: 'ink.primary',
+  fontWeight: 700,
+  fontSize: '12px',
+  px: '9px',
+  py: '3px',
+  borderRadius: 'sm',
+  letterSpacing: '0.06em'
+});
+const stepTrackStyle = css({ display: 'flex', gap: '6px', flexWrap: 'wrap' });
+const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '16px' });
+const titleStyle = css({ fontSize: '20px', fontWeight: 700, m: 0, color: 'ink.primary' });
+const subStyle = css({ fontSize: '13px', color: 'ink.secondary', mt: '4px', mb: 0 });
+const labelStyle = css({ display: 'block', fontSize: '13px', fontWeight: 600, mb: '6px', color: 'ink.primary' });
+const inputStyle = css(inputRaw);
+const chipGridStyle = css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '6px' });
+const subToggleStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '14px',
+  mt: '8px',
+  p: '8px 12px',
+  bg: 'navy.canvas',
+  border: '1px solid',
+  borderColor: 'navy.border',
+  borderRadius: 'md'
+});
+const errorStyle = css({
+  p: '10px 12px',
+  borderRadius: 'md',
+  bg: 'rgba(239, 68, 68, 0.14)',
+  border: '1px solid',
+  borderColor: 'status.danger',
+  color: '#FCA5A5',
+  fontSize: '13px'
+});
+const primaryBtnStyle = css({
+  bg: 'navy.cta',
+  color: 'ink.primary',
+  border: 'none',
+  borderRadius: 'md',
+  px: '16px',
+  py: '10px',
+  fontWeight: 600,
+  fontSize: '14px',
+  cursor: 'pointer'
+});
+const secondaryBtnStyle = css({
+  bg: 'navy.canvas',
+  color: 'ink.secondary',
+  border: '1px solid',
+  borderColor: 'navy.border',
+  borderRadius: 'md',
+  px: '14px',
+  py: '10px',
+  fontWeight: 600,
+  fontSize: '13px',
+  cursor: 'pointer'
+});
