@@ -16,6 +16,11 @@
   font-display: swap;
 }
 
+:root {
+  --font-open-sans: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-logo-serif: "Cinzel", Georgia, serif;
+}
+
 * {
   box-sizing: border-box;
 }

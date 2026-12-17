@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { KtWelcomeScreen } from '@/components/KtWelcomeScreen';
 import { OnboardingFlow } from '@/components/OnboardingFlow';
 import { WorkspaceShell } from '@/components/WorkspaceShell';
 import { useLikhiStore } from '@/store/likhiStore';
@@ -26,6 +27,7 @@ export default function HomePage() {
   }, [setSession]);
 
   if (!hydrated) return null;
+  if (session && !session.ktCompleted) return <KtWelcomeScreen />;
   if (session) return <WorkspaceShell />;
-  return <OnboardingFlow initialStep={authedUser ? 'profile' : 'auth'} initialUser={authedUser} />;
+  return <OnboardingFlow initialStep={authedUser ? 'setup' : 'auth'} initialUser={authedUser} />;
 }

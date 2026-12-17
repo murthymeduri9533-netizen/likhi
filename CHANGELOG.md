@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.13.0] - 2026-12-17
+### Changed
+- Replaced the post-login multi-select skill checklist with a clean 1-step **Project Alignment Setup** (Domain, Experience Level, Role Focus, and 1 single Focus Area).
+- Added a dedicated **Guided Company & KT Welcome Screen** (`src/components/KtWelcomeScreen.tsx`) between setup and entering the live workspace.
+
 ## [3.12.0] - 2026-12-17
 ### Changed
 - Updated both `LikhiCoinLogo` discs (`rollFrom="left"` and `rollFrom="right"`) to physically roll out from behind the center login card (`zIndex: 2` over `zIndex: 1`).

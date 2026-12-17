@@ -7,7 +7,7 @@ import { CheckCircle2, Circle, Eye, EyeOff, Lock, Mail, MailCheck, User } from '
 import { css } from 'styled-system/css';
 import { setAccessToken } from '@/lib/authClient';
 import { evaluatePasswordRules } from '@/lib/passwordRules';
-import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
+import { EXPERIENCE_OPTIONS, ROLE_CARDS } from '@/lib/scenarios';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ExperienceLevel, LikhiSession, RoleFocus, UserProfile } from '@/types/likhi';
 import { LikhiCoinLogo } from './LikhiCoinLogo';
@@ -22,15 +22,22 @@ const DOMAINS = [
   'CUSTOM'
 ];
 
+const FOCUS_AREAS = [
+  'Requirements & Use Cases',
+  'Delivery & RAID Planning',
+  'UAT & Go-Live Readiness',
+  'Mock Interviews'
+];
+
 export function OnboardingFlow({
   initialStep = 'auth',
   initialUser = null
 }: {
-  initialStep?: 'auth' | 'profile' | 'domain';
+  initialStep?: 'auth' | 'setup';
   initialUser?: { name: string; email: string } | null;
 }) {
   const setSession = useLikhiStore((s) => s.setSession);
-  const [step, setStep] = useState<'auth' | 'verify' | 'progressive-name' | 'profile' | 'domain'>(initialStep);
+  const [step, setStep] = useState<'auth' | 'verify' | 'progressive-name' | 'setup'>(initialStep);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
   // Auth fields
@@ -44,31 +51,23 @@ export function OnboardingFlow({
   const [expectedCode, setExpectedCode] = useState('');
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
-
-  // Google OAuth conflict state
   const [googleConflict, setGoogleConflict] = useState(false);
 
   useEffect(() => {
     if (initialUser) {
       setName(initialUser.name);
       setEmail(initialUser.email);
-      setStep(initialUser.name ? 'profile' : 'progressive-name');
+      setStep(initialUser.name ? 'setup' : 'progressive-name');
     }
   }, [initialUser]);
 
-  // Step 2: Profile
-  const [targetTitle, setTargetTitle] = useState('Junior / Mid-Level BA-PM');
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([
-    'Elicitation & stakeholder interviews',
-    'Real-time use cases & functional cases'
-  ]);
-  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
-  const [interviewScale, setInterviewScale] = useState<'Fresher' | '3+ Years' | ''>('');
-
-  // Step 3: Domain & Role
+  // 1-Screen Setup State
   const [domainChoice, setDomainChoice] = useState('');
   const [customDomain, setCustomDomain] = useState('');
   const [roleFocus, setRoleFocus] = useState<RoleFocus | ''>('');
+  const [focusArea, setFocusArea] = useState('Requirements & Use Cases');
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
+  const [interviewScale, setInterviewScale] = useState<'Fresher' | '3+ Years' | ''>('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const pwEvaluation = evaluatePasswordRules(password);
@@ -99,7 +98,7 @@ export function OnboardingFlow({
       setEmail(data.user.email);
       if (authMode === 'login') {
         if (data.session) setSession(data.session);
-        else setStep('profile');
+        else setStep('setup');
       } else {
         setExpectedCode(data.verificationCode || '397615');
         setOtpDigits(['', '', '', '', '', '']);
@@ -136,7 +135,7 @@ export function OnboardingFlow({
       setName(data.user.name);
       if (data.session) setSession(data.session);
       else if (data.needsProfileName) setStep('progressive-name');
-      else setStep('profile');
+      else setStep('setup');
     },
     onError: (err: Error) => setErrorMsg(err.message)
   });
@@ -147,8 +146,8 @@ export function OnboardingFlow({
       const profile: UserProfile = {
         name: name.trim(),
         email: email.trim(),
-        targetTitle: targetTitle.trim(),
-        targetSkills: selectedSkills,
+        targetTitle: roleFocus || 'BA / PM',
+        targetSkills: [focusArea],
         experienceLevel: experienceLevel as ExperienceLevel,
         interviewScale:
           experienceLevel === 'Interview-Focused' ? (interviewScale as 'Fresher' | '3+ Years') : null
@@ -159,18 +158,12 @@ export function OnboardingFlow({
         body: JSON.stringify({ profile, domain, roleFocus })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Onboarding validation failed');
+      if (!res.ok) throw new Error(data.error || 'Please complete all selections.');
       return data as LikhiSession;
     },
     onSuccess: (session) => setSession(session),
     onError: (err: Error) => setErrorMsg(err.message)
   });
-
-  const toggleSkill = (skill: string) => {
-    setSelectedSkills((prev) =>
-      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
-    );
-  };
 
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -212,18 +205,7 @@ export function OnboardingFlow({
       setErrorMsg('Verification code does not match. Please enter the 6-digit code.');
       return;
     }
-    setStep('profile');
-  };
-
-  const handleProfileNext = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
-    if (selectedSkills.length === 0) return setErrorMsg('Select at least one target competency.');
-    if (!experienceLevel) return setErrorMsg('Select your Experience Level.');
-    if (experienceLevel === 'Interview-Focused' && !interviewScale) {
-      return setErrorMsg('Select Interview Scale (Fresher or 3+ Years).');
-    }
-    setStep('domain');
+    setStep('setup');
   };
 
   const handleLaunch = (e: React.FormEvent) => {
@@ -248,16 +230,16 @@ export function OnboardingFlow({
         transition={TRANSITION}
         className={isAuthCard ? glassCardStyle : wideCardStyle}
       >
-        {(step === 'profile' || step === 'domain') && (
+        {step === 'setup' && (
           <div className={headerRowStyle}>
             <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '8px' })}>
-              <img src="/likhi-emblem.png" alt="LIKHI Emblem" className={css({ width: '32px', height: 'auto' })} />
-              <div className={css({ bg: '#0D1127', borderRadius: 'sm', px: '8px', py: '4px', display: 'inline-flex' })}>
-                <img src="/likhi-wordmark.png" alt="LIKHI" className={css({ width: '74px', height: 'auto' })} />
-              </div>
+              <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '32px', height: 'auto' })} />
+              <span className={css({ fontSize: '15px', fontWeight: 700, color: 'ink.primary' })}>
+                Project Alignment Setup
+              </span>
             </div>
             <span className={css({ fontSize: '11.5px', fontWeight: 600, color: 'ink.secondary' })}>
-              {step === 'profile' ? 'Step 1 of 2 — Profile Setup' : 'Step 2 of 2 — Domain & Role'}
+              Next: Guided Company &amp; KT Welcome
             </span>
           </div>
         )}
@@ -375,11 +357,7 @@ export function OnboardingFlow({
 
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
               {googleConflict && (
-                <button
-                  type="button"
-                  onClick={() => googleOauthMutation.mutate(true)}
-                  className={secondaryBtnStyle}
-                >
+                <button type="button" onClick={() => googleOauthMutation.mutate(true)} className={secondaryBtnStyle}>
                   Confirm Link Google to Existing Account
                 </button>
               )}
@@ -391,19 +369,11 @@ export function OnboardingFlow({
                 disabled={authMutation.isPending}
                 className={pillBtnStyle}
               >
-                {authMutation.isPending
-                  ? 'Please wait...'
-                  : authMode === 'signup'
-                    ? 'Create account'
-                    : 'Sign in'}
+                {authMutation.isPending ? 'Please wait...' : authMode === 'signup' ? 'Create account' : 'Sign in'}
               </motion.button>
 
               <div className={css({ textAlign: 'center', fontSize: '11px', color: 'ink.muted' })}>OR</div>
-              <button
-                type="button"
-                onClick={() => googleOauthMutation.mutate(false)}
-                className={socialBtnStyle}
-              >
+              <button type="button" onClick={() => googleOauthMutation.mutate(false)} className={socialBtnStyle}>
                 Continue with Google
               </button>
 
@@ -500,7 +470,7 @@ export function OnboardingFlow({
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!name.trim()) return setErrorMsg('Please enter your Full Name.');
-                setStep('profile');
+                setStep('setup');
               }}
               className={formStackStyle}
             >
@@ -517,85 +487,9 @@ export function OnboardingFlow({
             </motion.form>
           )}
 
-          {step === 'profile' && (
+          {step === 'setup' && (
             <motion.form
-              key="profile"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={TRANSITION}
-              onSubmit={handleProfileNext}
-              className={formStackStyle}
-            >
-              <div>
-                <h1 className={titleStyle}>Profile, Competencies &amp; Experience</h1>
-                <p className={subStyle}>LIKHI automatically assigns realistic delivery tools—no tool configuration required.</p>
-              </div>
-              <div>
-                <label className={labelStyle}>Current / Target Title</label>
-                <input className={inputStyle} value={targetTitle} onChange={(e) => setTargetTitle(e.target.value)} />
-              </div>
-              <div>
-                <label className={labelStyle}>Target Skill Set (Multi-select)</label>
-                <div className={chipGridStyle}>
-                  {SKILL_OPTIONS.map((skill) => {
-                    const active = selectedSkills.includes(skill);
-                    return (
-                      <button
-                        key={skill}
-                        type="button"
-                        onClick={() => toggleSkill(skill)}
-                        className={css({
-                          textAlign: 'left',
-                          fontSize: '12px',
-                          p: '8px 10px',
-                          borderRadius: 'md',
-                          border: '1px solid',
-                          borderColor: active ? 'navy.cta' : 'navy.border',
-                          bg: active ? 'navy.cta' : 'navy.canvas',
-                          color: active ? '#FDFCFB' : 'ink.secondary',
-                          cursor: 'pointer'
-                        })}
-                      >
-                        {active ? '✓ ' : '+ '}{skill}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div>
-                <label className={labelStyle}>Experience Level</label>
-                <select className={inputStyle} value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}>
-                  <option value="">-- Select Experience Level --</option>
-                  {EXPERIENCE_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>{opt.id}</option>
-                  ))}
-                </select>
-                {experienceLevel && (
-                  <p className={css({ fontSize: '12px', color: 'ink.secondary', mt: '6px' })}>
-                    {EXPERIENCE_OPTIONS.find((x) => x.id === experienceLevel)?.description}
-                  </p>
-                )}
-                {experienceLevel === 'Interview-Focused' && (
-                  <div className={subToggleStyle}>
-                    <span className={css({ fontSize: '12px', fontWeight: 600, color: 'navy.highlight' })}>Interview Scale:</span>
-                    {(['Fresher', '3+ Years'] as const).map((sc) => (
-                      <label key={sc} className={css({ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', cursor: 'pointer' })}>
-                        <input type="radio" name="interviewScale" checked={interviewScale === sc} onChange={() => setInterviewScale(sc)} />
-                        {sc}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              <button type="submit" className={pillBtnStyle}>Continue to Domain &amp; Role</button>
-            </motion.form>
-          )}
-
-          {step === 'domain' && (
-            <motion.form
-              key="domain"
+              key="setup"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -603,24 +497,44 @@ export function OnboardingFlow({
               onSubmit={handleLaunch}
               className={formStackStyle}
             >
-              <div>
-                <h1 className={titleStyle}>Domain &amp; Primary Role Focus</h1>
-                <p className={subStyle}>Confirming locks one client scenario, delivery model, KT brief, and cross-functional team.</p>
+              <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' })}>
+                <div>
+                  <label className={labelStyle}>1. Industry Domain</label>
+                  <select className={inputStyle} value={domainChoice} onChange={(e) => setDomainChoice(e.target.value)}>
+                    <option value="">-- Select Domain --</option>
+                    {DOMAINS.map((d) => (
+                      <option key={d} value={d}>{d === 'CUSTOM' ? 'Other (Specify below)' : d}</option>
+                    ))}
+                  </select>
+                  {domainChoice === 'CUSTOM' && (
+                    <input className={css({ ...inputRaw, mt: '8px' })} value={customDomain} onChange={(e) => setCustomDomain(e.target.value)} placeholder="Enter custom industry" />
+                  )}
+                </div>
+
+                <div>
+                  <label className={labelStyle}>2. Experience Level</label>
+                  <select className={inputStyle} value={experienceLevel} onChange={(e) => setExperienceLevel(e.target.value as ExperienceLevel)}>
+                    <option value="">-- Select Level --</option>
+                    {EXPERIENCE_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>{opt.id}</option>
+                    ))}
+                  </select>
+                  {experienceLevel === 'Interview-Focused' && (
+                    <div className={subToggleStyle}>
+                      <span className={css({ fontSize: '12px', fontWeight: 600 })}>Scale:</span>
+                      {(['Fresher', '3+ Years'] as const).map((sc) => (
+                        <label key={sc} className={css({ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', cursor: 'pointer' })}>
+                          <input type="radio" name="interviewScale" checked={interviewScale === sc} onChange={() => setInterviewScale(sc)} />
+                          {sc}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
+
               <div>
-                <label className={labelStyle}>Industry Domain</label>
-                <select className={inputStyle} value={domainChoice} onChange={(e) => setDomainChoice(e.target.value)}>
-                  <option value="">-- Select Domain --</option>
-                  {DOMAINS.map((d) => (
-                    <option key={d} value={d}>{d === 'CUSTOM' ? 'Other (Specify below)' : d}</option>
-                  ))}
-                </select>
-                {domainChoice === 'CUSTOM' && (
-                  <input className={css({ ...inputRaw, mt: '8px' })} value={customDomain} onChange={(e) => setCustomDomain(e.target.value)} placeholder="Enter custom industry" />
-                )}
-              </div>
-              <div>
-                <label className={labelStyle}>Primary Role Focus</label>
+                <label className={labelStyle}>3. Primary Role Focus</label>
                 <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' })}>
                   {ROLE_CARDS.map((card) => {
                     const selected = roleFocus === card.id;
@@ -637,21 +551,49 @@ export function OnboardingFlow({
                           cursor: 'pointer'
                         })}
                       >
-                        <div className={css({ fontSize: '14px', fontWeight: 700, mb: '4px', color: selected ? 'navy.cta' : 'ink.primary' })}>{card.title}</div>
-                        <div className={css({ fontSize: '12px', color: 'ink.secondary', mb: '6px' })}>{card.summary}</div>
-                        <div className={css({ fontSize: '11px', color: 'navy.highlight' })}>{card.teamNote}</div>
+                        <div className={css({ fontSize: '13.5px', fontWeight: 700, mb: '4px', color: selected ? 'navy.cta' : 'ink.primary' })}>{card.title}</div>
+                        <div className={css({ fontSize: '11.5px', color: 'ink.secondary' })}>{card.summary}</div>
                       </div>
                     );
                   })}
                 </div>
               </div>
-              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-              <div className={css({ display: 'flex', justifyContent: 'space-between', gap: '10px' })}>
-                <button type="button" onClick={() => setStep('profile')} className={secondaryBtnStyle}>Back</button>
-                <button type="submit" disabled={createSessionMutation.isPending} className={pillBtnStyle}>
-                  {createSessionMutation.isPending ? 'Aligning Scenario & KT...' : 'Auto-Align & Launch Simulator'}
-                </button>
+
+              <div>
+                <label className={labelStyle}>4. Primary Focus Area (Pick 1)</label>
+                <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' })}>
+                  {FOCUS_AREAS.map((area) => {
+                    const active = focusArea === area;
+                    return (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={() => setFocusArea(area)}
+                        className={css({
+                          textAlign: 'center',
+                          fontSize: '12.5px',
+                          fontWeight: 600,
+                          py: '9px',
+                          px: '10px',
+                          borderRadius: '999px',
+                          border: '1px solid',
+                          borderColor: active ? 'navy.cta' : 'navy.border',
+                          bg: active ? 'navy.cta' : 'navy.canvas',
+                          color: active ? '#FDFCFB' : 'ink.secondary',
+                          cursor: 'pointer'
+                        })}
+                      >
+                        {area}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+
+              {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
+              <button type="submit" disabled={createSessionMutation.isPending} className={pillBtnStyle}>
+                {createSessionMutation.isPending ? 'Preparing Company & KT...' : 'Continue to Guided Company & KT'}
+              </button>
             </motion.form>
           )}
         </AnimatePresence>
@@ -695,9 +637,9 @@ const pillInputRaw = {
 
 const wrapStyle = css({ minHeight: '100vh', bg: 'navy.canvas', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '44px', flexWrap: 'wrap', p: '24px' });
 const glassCardStyle = css({ position: 'relative', zIndex: 2, maxWidth: '430px', width: '100%', bg: 'rgba(243, 245, 250, 0.92)', backdropFilter: 'blur(14px)', border: '1px solid', borderColor: 'navy.border', borderRadius: '24px', p: '26px', boxShadow: '0 18px 45px rgba(13, 17, 39, 0.08)' });
-const wideCardStyle = css({ maxWidth: '860px', width: '100%', bg: 'navy.surface', border: '1px solid', borderColor: 'navy.border', borderRadius: 'lg', p: '28px' });
-const headerRowStyle = css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', pb: '14px', mb: '18px', borderBottom: '1px solid', borderColor: 'navy.border' });
-const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '12px' });
+const wideCardStyle = css({ maxWidth: '820px', width: '100%', bg: 'navy.surface', border: '1px solid', borderColor: 'navy.border', borderRadius: 'lg', p: '26px' });
+const headerRowStyle = css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', pb: '14px', mb: '16px', borderBottom: '1px solid', borderColor: 'navy.border' });
+const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '13px' });
 const titleStyle = css({ fontSize: '20px', fontWeight: 700, m: 0, color: 'ink.primary' });
 const subStyle = css({ fontSize: '12.5px', color: 'ink.muted', mt: '4px', mb: 0 });
 const labelStyle = css({ display: 'block', fontSize: '12.5px', fontWeight: 600, mb: '5px', color: 'ink.primary' });
@@ -705,8 +647,7 @@ const inputStyle = css(inputRaw);
 const pillWrapStyle = css({ position: 'relative' });
 const pillInputStyle = css(pillInputRaw);
 const pillIconStyle = css({ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: 'ink.muted', pointerEvents: 'none' });
-const chipGridStyle = css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '6px' });
-const subToggleStyle = css({ display: 'flex', alignItems: 'center', gap: '14px', mt: '8px', p: '8px 12px', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md' });
+const subToggleStyle = css({ display: 'flex', alignItems: 'center', gap: '12px', mt: '8px', p: '7px 10px', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md' });
 const errorStyle = css({ p: '9px 14px', borderRadius: '14px', bg: 'rgba(239, 68, 68, 0.1)', border: '1px solid', borderColor: 'status.danger', color: '#991B1B', fontSize: '12px' });
 const pillBtnStyle = css({ width: '100%', bg: 'navy.cta', color: '#FDFCFB', border: 'none', borderRadius: '999px', px: '18px', py: '11px', fontWeight: 600, fontSize: '13.5px', cursor: 'pointer' });
 const secondaryBtnStyle = css({ bg: 'navy.canvas', color: 'ink.secondary', border: '1px solid', borderColor: 'navy.border', borderRadius: '999px', px: '18px', py: '10px', fontWeight: 600, fontSize: '13px', cursor: 'pointer' });
