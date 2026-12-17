@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2, Circle, Eye, EyeOff, Lock, MailCheck, Zap } from 'lucide-react';
+import { CheckCircle2, Circle, Eye, EyeOff, Lock, Mail, MailCheck, User } from 'lucide-react';
 import { css } from 'styled-system/css';
 import { evaluatePasswordRules } from '@/lib/passwordRules';
 import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
@@ -29,13 +29,14 @@ export function OnboardingFlow({
 }) {
   const setSession = useLikhiStore((s) => s.setSession);
   const [step, setStep] = useState<'auth' | 'verify' | 'profile' | 'domain'>(initialStep);
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
   // Auth fields
   const [email, setEmail] = useState(initialUser?.email || '');
   const [name, setName] = useState(initialUser?.name || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
 
   // 6-digit email verification state
   const [expectedCode, setExpectedCode] = useState('');
@@ -204,21 +205,19 @@ export function OnboardingFlow({
         initial={{ opacity: 0, scale: 0.985, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={TRANSITION}
-        className={step === 'auth' || step === 'verify' ? compactCardStyle : wideCardStyle}
+        className={step === 'auth' || step === 'verify' ? glassCardStyle : wideCardStyle}
       >
-        <div className={headerRowStyle}>
-          <div className={css({ display: 'flex', alignItems: 'center', gap: '8px' })}>
-            <span className={badgeStyle}>
-              <Zap size={12} /> LIKHI
+        {/* Show top step bar only after login/verify */}
+        {(step === 'profile' || step === 'domain') && (
+          <div className={headerRowStyle}>
+            <span className={css({ fontSize: '18px', fontWeight: 900, letterSpacing: '0.08em', color: 'ink.primary' })}>
+              LIKHI
             </span>
-            <span className={css({ fontSize: '11px', color: 'ink.secondary', fontWeight: 600, letterSpacing: '0.05em' })}>
-              IT DELIVERY SIMULATOR
+            <span className={css({ fontSize: '11.5px', fontWeight: 600, color: 'ink.secondary' })}>
+              {step === 'profile' ? 'Step 1 of 2 — Profile Setup' : 'Step 2 of 2 — Domain & Role'}
             </span>
           </div>
-          <span className={css({ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'ink.muted' })}>
-            <Lock size={11} /> Secure Session
-          </span>
-        </div>
+        )}
 
         <AnimatePresence mode="wait">
           {step === 'auth' && (
@@ -231,97 +230,65 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Mode Switcher */}
-              <div className={css({ display: 'flex', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '4px', position: 'relative' })}>
-                {(['signup', 'login'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => {
-                      setAuthMode(m);
-                      setErrorMsg('');
-                    }}
-                    className={css({
-                      flex: 1,
-                      position: 'relative',
-                      py: '8px',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      bg: 'transparent',
-                      border: 'none',
-                      color: authMode === m ? '#FDFCFB' : 'ink.secondary',
-                      cursor: 'pointer',
-                      zIndex: 1
-                    })}
-                  >
-                    {authMode === m && (
-                      <motion.span
-                        layoutId="authTabIndicator"
-                        transition={TRANSITION}
-                        className={css({
-                          position: 'absolute',
-                          inset: 0,
-                          bg: 'navy.cta',
-                          border: '1px solid',
-                          borderColor: 'navy.highlight',
-                          borderRadius: 'sm',
-                          zIndex: -1
-                        })}
-                      />
-                    )}
-                    {m === 'signup' ? 'New User' : 'Existing User'}
-                  </button>
-                ))}
+              {/* Centered Logo + Big Bold LIKHI Branding */}
+              <div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', mb: '4px' })}>
+                <img
+                  src="/likhi-logo.png"
+                  alt="LIKHI Logo"
+                  className={css({ width: '110px', height: 'auto', objectFit: 'contain', mb: '4px' })}
+                />
+                <div className={css({ fontSize: '32px', fontWeight: 900, letterSpacing: '0.12em', color: 'ink.primary', lineHeight: 1.05 })}>
+                  LIKHI
+                </div>
               </div>
 
-              <div className={css({ textAlign: 'center', py: '4px' })}>
+              <div className={css({ textAlign: 'center', mb: '2px' })}>
                 <h1 className={titleStyle}>
-                  {authMode === 'signup' ? 'Create an account' : 'Welcome back'}
+                  {authMode === 'login' ? 'Welcome back' : 'Create an account'}
                 </h1>
                 <p className={subStyle}>
-                  {authMode === 'signup'
-                    ? 'Please enter your details to create an account.'
-                    : 'Enter your details to sign in to your LIKHI workspace.'}
+                  {authMode === 'login'
+                    ? 'Please enter your details to sign in.'
+                    : 'Please enter your details to create an account.'}
                 </p>
               </div>
 
               {authMode === 'signup' && (
-                <div>
-                  <label className={labelStyle}>Full Name</label>
+                <div className={pillWrapStyle}>
                   <input
-                    className={inputStyle}
+                    className={pillInputStyle}
                     autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
+                    placeholder="Full Name"
                     required
                   />
+                  <User size={16} className={pillIconStyle} />
                 </div>
               )}
 
-              <div>
-                <label className={labelStyle}>Email</label>
+              <div className={pillWrapStyle}>
                 <input
-                  className={inputStyle}
+                  className={pillInputStyle}
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder="Email"
                   required
                 />
+                <Mail size={16} className={pillIconStyle} />
               </div>
 
               <div>
-                <label className={labelStyle}>Password</label>
-                <div className={css({ position: 'relative' })}>
+                <div className={pillWrapStyle}>
                   <input
-                    className={css({ ...inputRaw, pr: '38px' })}
+                    className={css({ ...pillInputRaw, pr: '62px' })}
                     type={showPassword ? 'text' : 'password'}
                     autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={authMode === 'signup' ? 'Create a strong password' : 'Enter your password'}
+                    placeholder="Password"
                     required
                   />
                   <button
@@ -330,20 +297,22 @@ export function OnboardingFlow({
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className={css({
                       position: 'absolute',
-                      right: '10px',
+                      right: '36px',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       bg: 'transparent',
                       border: 'none',
-                      color: 'ink.secondary',
+                      color: 'ink.muted',
                       cursor: 'pointer',
                       display: 'inline-flex'
                     })}
                   >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
+                  <Lock size={16} className={pillIconStyle} />
                 </div>
 
+                {/* Live Password Rules Checklist on Sign Up */}
                 <AnimatePresence>
                   {authMode === 'signup' && (
                     <motion.div
@@ -353,11 +322,11 @@ export function OnboardingFlow({
                       transition={TRANSITION}
                       className={css({
                         mt: '10px',
-                        p: '10px 12px',
+                        p: '10px 14px',
                         bg: 'navy.canvas',
                         border: '1px solid',
                         borderColor: 'navy.border',
-                        borderRadius: 'md',
+                        borderRadius: '14px',
                         overflow: 'hidden'
                       })}
                     >
@@ -400,6 +369,17 @@ export function OnboardingFlow({
                 </AnimatePresence>
               </div>
 
+              {authMode === 'login' && (
+                <label className={css({ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12px', color: 'ink.secondary', cursor: 'pointer', pl: '4px' })}>
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  Remember me
+                </label>
+              )}
+
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
 
               <motion.button
@@ -407,17 +387,31 @@ export function OnboardingFlow({
                 whileTap={{ scale: 0.99 }}
                 type="submit"
                 disabled={authMutation.isPending}
-                className={primaryBtnStyle}
+                className={pillBtnStyle}
               >
                 {authMutation.isPending
                   ? 'Please wait...'
                   : authMode === 'signup'
-                    ? 'Send verification code'
-                    : 'Sign In'}
+                    ? 'Send email code'
+                    : 'Sign in'}
               </motion.button>
 
-              <div className={css({ textAlign: 'center', fontSize: '12px', color: 'ink.secondary', pt: '4px' })}>
-                {authMode === 'signup' ? (
+              <div className={css({ textAlign: 'center', fontSize: '12.5px', color: 'ink.secondary', pt: '4px' })}>
+                {authMode === 'login' ? (
+                  <>
+                    Don&apos;t have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('signup');
+                        setErrorMsg('');
+                      }}
+                      className={linkBtnStyle}
+                    >
+                      Create Account
+                    </button>
+                  </>
+                ) : (
                   <>
                     Already have an account?{' '}
                     <button
@@ -429,20 +423,6 @@ export function OnboardingFlow({
                       className={linkBtnStyle}
                     >
                       Sign in
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    New to LIKHI?{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode('signup');
-                        setErrorMsg('');
-                      }}
-                      className={linkBtnStyle}
-                    >
-                      Create an account
                     </button>
                   </>
                 )}
@@ -466,7 +446,7 @@ export function OnboardingFlow({
                 </div>
                 <h1 className={titleStyle}>Check your email</h1>
                 <p className={subStyle}>
-                  Enter the 6-digit code sent to <strong className={css({ color: 'ink.primary' })}>{email}</strong>
+                  Enter the code sent to <strong className={css({ color: 'ink.primary' })}>{email}</strong>
                 </p>
               </div>
 
@@ -492,16 +472,15 @@ export function OnboardingFlow({
                       bg: 'navy.canvas',
                       color: 'ink.primary',
                       border: '1px solid',
-                      borderColor: digit ? 'navy.highlight' : 'navy.border',
-                      borderRadius: 'md',
+                      borderColor: digit ? 'navy.cta' : 'navy.border',
+                      borderRadius: '12px',
                       outline: 'none'
                     })}
                   />
                 ))}
               </div>
 
-              {/* Simulated Local Email Notice */}
-              <div className={css({ p: '10px 12px', bg: 'navy.canvas', border: '1px dashed', borderColor: 'navy.border', borderRadius: 'md', fontSize: '12px', color: 'ink.secondary', textAlign: 'center' })}>
+              <div className={css({ p: '10px 12px', bg: 'navy.canvas', border: '1px dashed', borderColor: 'navy.border', borderRadius: '12px', fontSize: '12px', color: 'ink.secondary', textAlign: 'center' })}>
                 Simulated Email Code (expires in 10 min):{' '}
                 <strong className={css({ color: 'ink.primary', letterSpacing: '0.15em' })}>{expectedCode}</strong>{' '}
                 <button
@@ -518,9 +497,9 @@ export function OnboardingFlow({
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 type="submit"
-                className={primaryBtnStyle}
+                className={pillBtnStyle}
               >
-                Verify &amp; Continue to Profile
+                Verify &amp; Continue
               </motion.button>
             </motion.form>
           )}
@@ -565,7 +544,7 @@ export function OnboardingFlow({
                           p: '8px 10px',
                           borderRadius: 'md',
                           border: '1px solid',
-                          borderColor: active ? 'navy.highlight' : 'navy.border',
+                          borderColor: active ? 'navy.cta' : 'navy.border',
                           bg: active ? 'navy.cta' : 'navy.canvas',
                           color: active ? '#FDFCFB' : 'ink.secondary',
                           cursor: 'pointer',
@@ -619,7 +598,7 @@ export function OnboardingFlow({
               </div>
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
               <div className={css({ display: 'flex', justifyContent: 'flex-end', gap: '10px' })}>
-                <button type="submit" className={primaryBtnStyle}>
+                <button type="submit" className={pillBtnStyle}>
                   Continue to Domain &amp; Role
                 </button>
               </div>
@@ -684,7 +663,7 @@ export function OnboardingFlow({
                           transition: 'border-color 0.16s ease'
                         })}
                       >
-                        <div className={css({ fontSize: '14px', fontWeight: 700, mb: '4px', color: selected ? 'navy.highlight' : 'ink.primary' })}>
+                        <div className={css({ fontSize: '14px', fontWeight: 700, mb: '4px', color: selected ? 'navy.cta' : 'ink.primary' })}>
                           {card.title}
                         </div>
                         <div className={css({ fontSize: '12px', color: 'ink.secondary', mb: '6px' })}>
@@ -704,7 +683,7 @@ export function OnboardingFlow({
                 <button
                   type="submit"
                   disabled={createSessionMutation.isPending}
-                  className={primaryBtnStyle}
+                  className={pillBtnStyle}
                 >
                   {createSessionMutation.isPending ? 'Aligning Scenario & KT...' : 'Auto-Align & Launch Simulator'}
                 </button>
@@ -730,6 +709,20 @@ const inputRaw = {
   outline: 'none'
 };
 
+const pillInputRaw = {
+  width: '100%',
+  bg: 'navy.canvas',
+  color: 'ink.primary',
+  border: '1px solid',
+  borderColor: 'navy.border',
+  borderRadius: '999px',
+  px: '16px',
+  py: '11px',
+  pr: '40px',
+  fontSize: '13.5px',
+  outline: 'none'
+};
+
 const wrapStyle = css({
   minHeight: '100vh',
   bg: 'navy.canvas',
@@ -738,14 +731,16 @@ const wrapStyle = css({
   justifyContent: 'center',
   p: '24px'
 });
-const compactCardStyle = css({
-  maxWidth: '460px',
+const glassCardStyle = css({
+  maxWidth: '420px',
   width: '100%',
-  bg: 'navy.surface',
+  bg: 'rgba(243, 245, 250, 0.85)',
+  backdropFilter: 'blur(14px)',
   border: '1px solid',
   borderColor: 'navy.border',
-  borderRadius: 'lg',
-  p: '26px'
+  borderRadius: '24px',
+  p: '28px 26px',
+  boxShadow: '0 18px 45px rgba(13, 17, 39, 0.08)'
 });
 const wideCardStyle = css({
   maxWidth: '860px',
@@ -766,26 +761,21 @@ const headerRowStyle = css({
   borderBottom: '1px solid',
   borderColor: 'navy.border'
 });
-const badgeStyle = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '4px',
-  bg: 'navy.cta',
-  color: '#FDFCFB',
-  border: '1px solid',
-  borderColor: 'navy.cta',
-  fontWeight: 700,
-  fontSize: '12px',
-  px: '9px',
-  py: '3px',
-  borderRadius: 'sm',
-  letterSpacing: '0.06em'
-});
-const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '14px' });
-const titleStyle = css({ fontSize: '21px', fontWeight: 700, m: 0, color: 'ink.primary' });
-const subStyle = css({ fontSize: '13px', color: 'ink.secondary', mt: '4px', mb: 0 });
+const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '13px' });
+const titleStyle = css({ fontSize: '20px', fontWeight: 700, m: 0, color: 'ink.primary' });
+const subStyle = css({ fontSize: '12.5px', color: 'ink.muted', mt: '4px', mb: 0 });
 const labelStyle = css({ display: 'block', fontSize: '12.5px', fontWeight: 600, mb: '5px', color: 'ink.primary' });
 const inputStyle = css(inputRaw);
+const pillWrapStyle = css({ position: 'relative' });
+const pillInputStyle = css(pillInputRaw);
+const pillIconStyle = css({
+  position: 'absolute',
+  right: '14px',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  color: 'ink.muted',
+  pointerEvents: 'none'
+});
 const chipGridStyle = css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '6px' });
 const subToggleStyle = css({
   display: 'flex',
@@ -799,25 +789,24 @@ const subToggleStyle = css({
   borderRadius: 'md'
 });
 const errorStyle = css({
-  p: '10px 12px',
-  borderRadius: 'md',
+  p: '10px 14px',
+  borderRadius: '14px',
   bg: 'rgba(239, 68, 68, 0.1)',
   border: '1px solid',
   borderColor: 'status.danger',
   color: '#991B1B',
-  fontSize: '12.5px'
+  fontSize: '12px'
 });
-const primaryBtnStyle = css({
+const pillBtnStyle = css({
   width: '100%',
   bg: 'navy.cta',
   color: '#FDFCFB',
-  border: '1px solid',
-  borderColor: 'navy.cta',
-  borderRadius: 'md',
-  px: '16px',
-  py: '10px',
+  border: 'none',
+  borderRadius: '999px',
+  px: '18px',
+  py: '11px',
   fontWeight: 600,
-  fontSize: '14px',
+  fontSize: '13.5px',
   cursor: 'pointer'
 });
 const secondaryBtnStyle = css({
@@ -825,8 +814,8 @@ const secondaryBtnStyle = css({
   color: 'ink.secondary',
   border: '1px solid',
   borderColor: 'navy.border',
-  borderRadius: 'md',
-  px: '14px',
+  borderRadius: '999px',
+  px: '18px',
   py: '10px',
   fontWeight: 600,
   fontSize: '13px',
@@ -835,10 +824,10 @@ const secondaryBtnStyle = css({
 const linkBtnStyle = css({
   bg: 'transparent',
   border: 'none',
-  color: 'navy.highlight',
+  color: 'navy.cta',
   textDecoration: 'underline',
-  fontWeight: 600,
-  fontSize: '12px',
+  fontWeight: 700,
+  fontSize: '12.5px',
   cursor: 'pointer',
   p: 0
 });

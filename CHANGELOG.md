@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-17
+### Changed
+- Redesigned Login / Sign Up card with frosted pill inputs, right-aligned field icons, `Remember me`, centered **LIKHI** logo + big bold **LIKHI** title (removed `IT DELIVERY SIMULATOR` from login UI).
+- Added `public/likhi-logo.png` and `src/app/icon.png` so the LIKHI logo appears in the browser tab/URL bar.
+
 ## [2.6.0] - 2026-12-17
 ### Changed
 - Switched theme to light/white background (`#FDFCFB` canvas, `#F3F5FA` elevated surfaces, `#D6DFED` borders) paired with `#0F2052` / `#234176` primary actions and `#0D1127` crisp ink.

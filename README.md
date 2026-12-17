@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.6.0`** — Crisp `#FDFCFB` white background theme paired with `#0D1127` / `#0F2052` / `#234176` navy accents across all screens. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.7.0`** — Frosted pill-input Login/Signup card with centered **LIKHI** logo + bold branding and browser tab icon (`src/app/icon.png`). See [`CHANGELOG.md`](./CHANGELOG.md).
