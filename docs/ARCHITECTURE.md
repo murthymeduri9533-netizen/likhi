@@ -15,7 +15,7 @@ No kick-off meeting or simulated project work may begin until all four inputs ar
 | 3 | **Target Skill Set** | Real-time use cases & functional specs, stakeholder interviews & negotiation, BPMN/process & gap analysis, Agile/Scrum or hybrid planning, RAID & change control, UAT & go-live readiness, steering reviews |
 | 4 | **Experience Level** | `Fresher / Beginner`, `Intermediate`, `Advanced`, `3+ Years Experienced`, `Interview-Focused` |
 
-If any parameter is missing or ambiguous, LIKHI prompts for clarification rather than assuming defaults.
+If any parameter is missing or ambiguous, LIKHI prompts for clarification rather than assuming defaults. **LIKHI never asks the user to select tools or a software stack**—once the four selections are confirmed, it automatically assigns realistic delivery tools (e.g., Jira/Azure DevOps, Confluence, requirement/test matrices, BPMN/UML flowcharts, milestone/schedule trackers, RAID logs, Change Request logs, and steering decks) and briefly explains why each fits the task during coaching.
 
 ---
 

@@ -49,4 +49,4 @@ likhi/
 
 ## Versioning
 
-Current version: **`v0.1.0`** — Initial structured specification, architecture docs, framework reference, and deliverable templates. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v0.2.0`** — Added automatic tooling & delivery stack assignment rules and refined role-based simulation guidelines. See [`CHANGELOG.md`](./CHANGELOG.md).
