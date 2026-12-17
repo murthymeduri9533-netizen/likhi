@@ -5,6 +5,13 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-17
+### Added
+- **Unified Entry Auth (`OnboardingFlow.tsx`):** Phone/Email OTP (with 6-digit split inputs, clipboard paste, 30s countdown, Edit Email/Phone, HTTP 429 rate-limit handling), Email+Password, and Social Login (`Google` / `Apple` with HTTP 409 conflict linking), plus Progressive Onboarding (`Full Name`).
+- **Backend Auth Routes & Silent Refresh:** `/api/auth/otp/send`, `/api/auth/otp/verify`, `/api/auth/oauth/[provider]`, `/api/auth/refresh`, `src/lib/authClient.ts` (`401` silent refresh + `returnUrl`), and `docs/AUTH_API_CONTRACT.md`.
+- **Account Settings Security Tab (`src/app/account-settings/page.tsx`):** Link/unlink Google/Apple, OTP contact update, and account deletion.
+- **Logo Typography:** `Sinistre` / `Cinzel` editorial serif styling for the `LIKHI` company name below `public/likhi-emblem.png`.
+
 ## [3.2.0] - 2026-12-17
 ### Changed
 - Configured **Open Sans** (`next/font/google`) as the primary typography across `src/app/layout.tsx`, `src/app/globals.css`, and `panda.config.ts`.
