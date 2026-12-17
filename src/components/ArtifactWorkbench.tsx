@@ -15,7 +15,8 @@ type TabKey =
   | 'rtm'
   | 'uatTrackers'
   | 'raciMatrix'
-  | 'changeRequests';
+  | 'changeRequests'
+  | 'codeLab';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'useCases', label: 'Use Cases' },
@@ -26,7 +27,8 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'rtm', label: 'RTM' },
   { key: 'uatTrackers', label: 'UAT' },
   { key: 'raciMatrix', label: 'RACI' },
-  { key: 'changeRequests', label: 'CRs' }
+  { key: 'changeRequests', label: 'CRs' },
+  { key: 'codeLab', label: 'Code Lab' }
 ];
 
 export function ArtifactWorkbench() {
@@ -37,6 +39,26 @@ export function ArtifactWorkbench() {
   const [artVer, setArtVer] = useState('v0.2');
   const [artSummary, setArtSummary] = useState('');
   const [artDesc, setArtDesc] = useState('');
+  const [codeSnippet, setCodeSnippet] = useState(
+    'async function submitRequest(payload) {\n  if (!payload.requiredField) throw new Error("400");\n  try { return await callCoreApi(payload); } catch { return queueRetry(payload, auditLogId); }\n}'
+  );
+  const [codeResult, setCodeResult] = useState<{
+    passed: boolean;
+    checks: Array<{ name: string; ok: boolean; detail: string }>;
+    tracedTo: string;
+  } | null>(null);
+
+  const codeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`/api/sessions/${session!.id}/code-practice`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeSnippet })
+      });
+      return res.json();
+    },
+    onSuccess: (data) => setCodeResult(data)
+  });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -83,6 +105,54 @@ export function ArtifactWorkbench() {
   if (!session) return null;
 
   const renderContent = () => {
+    if (activeTab === 'codeLab') {
+      return (
+        <div className={cardStyle}>
+          <div className={css({ fontSize: '12px', fontWeight: 700, color: 'navy.highlight', mb: '6px' })}>
+            Code-Practice Simulator (Grounded in UC-001 &amp; US-001)
+          </div>
+          <textarea
+            rows={5}
+            value={codeSnippet}
+            onChange={(e) => setCodeSnippet(e.target.value)}
+            className={css({ ...inputSmallRaw, width: '100%', fontFamily: 'mono', mb: '8px' })}
+          />
+          <button
+            type="button"
+            onClick={() => codeMutation.mutate()}
+            className={css({
+              bg: 'navy.cta',
+              color: 'ink.primary',
+              border: 'none',
+              borderRadius: 'sm',
+              px: '10px',
+              py: '6px',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer'
+            })}
+          >
+            Run Contract &amp; Traceability Check
+          </button>
+          {codeResult && (
+            <div className={css({ mt: '10px', fontSize: '11.5px' })}>
+              <div className={css({ fontWeight: 700, color: codeResult.passed ? 'status.pass' : 'status.warn', mb: '4px' })}>
+                {codeResult.passed ? 'PASSED' : 'NEEDS FIXES'} — {codeResult.tracedTo}
+              </div>
+              {codeResult.checks.map((c) => (
+                <div key={c.name} className={css({ color: c.ok ? 'ink.primary' : 'status.warn', mb: '3px' })}>
+                  {c.ok ? '✓' : '✗'} <strong>{c.name}:</strong> {c.detail}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className={css({ mt: '10px', pt: '8px', borderTop: '1px dashed', borderColor: 'navy.border', fontSize: '11px', color: 'ink.muted' })}>
+            Future Roadmap: Isolated AWS VM practice environments are planned (not yet enabled in this release).
+          </div>
+        </div>
+      );
+    }
+
     if (activeTab === 'processFlow') {
       const flow = session.artifacts.processFlow;
       return (
@@ -216,7 +286,7 @@ export function ArtifactWorkbench() {
       <div className={css({ flex: 1, overflowY: 'auto', p: '12px', display: 'flex', flexDirection: 'column', gap: '10px' })}>
         {renderContent()}
 
-        {activeTab !== 'processFlow' && activeTab !== 'raciMatrix' && (
+        {activeTab !== 'processFlow' && activeTab !== 'raciMatrix' && activeTab !== 'codeLab' && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -310,7 +380,7 @@ const verBadgeStyle = css({
   fontSize: '10px',
   fontWeight: 700
 });
-const inputSmallStyle = css({
+const inputSmallRaw = {
   bg: 'navy.canvas',
   color: 'ink.primary',
   border: '1px solid',
@@ -320,4 +390,5 @@ const inputSmallStyle = css({
   py: '6px',
   fontSize: '12px',
   outline: 'none'
-});
+};
+const inputSmallStyle = css(inputSmallRaw);

@@ -197,6 +197,31 @@ export interface RubricCriterionResult {
   score: number;
 }
 
+export interface TokenUsageRecord {
+  id: string;
+  personaId: PersonaId;
+  channel: ChannelId;
+  milestoneId: string;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  estimatedCostUsd: number;
+  timestamp: string;
+}
+
+export interface TokenUsageSummary {
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  totalTokens: number;
+  estimatedCostUsd: number;
+  softCapTokens: number;
+  hardCapTokens: number;
+  byPersona: Partial<Record<PersonaId, number>>;
+  byChannel: Partial<Record<ChannelId, number>>;
+  byMilestone: Record<string, number>;
+  records: TokenUsageRecord[];
+}
+
 export interface CheckpointResult {
   milestoneId: string;
   title: string;
@@ -221,6 +246,7 @@ export interface LikhiSession {
   currentMilestoneIndex: number;
   ktCompleted: boolean;
   checkpointHistory: CheckpointResult[];
+  tokenUsage: TokenUsageSummary;
   artifacts: {
     useCases: UseCaseArtifact[];
     userStories: UserStoryArtifact[];

@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.0.0`** — Next.js App Router + TypeScript + Panda CSS (`#001F3F`, `#003366`, `#005B96`, `#007BFF`, `#AEEEEE`) + Framer Motion + Zustand + TanStack Query, featuring Login -> Profile -> Domain Auto-Alignment & KT Hub, Live Meet TTS, and Versioned Artifact Workbench. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.1.0`** — Added Token Consumption Tracking, BYO-AI (AES-256-GCM in-memory) & Local Laptop AI connector with zero-compromise security, Code-Practice Simulator, and planned AWS VM extensibility hook. See [`CHANGELOG.md`](./CHANGELOG.md).

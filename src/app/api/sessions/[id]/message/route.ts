@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loadSessions, saveSessions } from '@/lib/sessionStore';
-import { generateAgentReplies } from '@/lib/simulationEngine';
+import { generateAgentRepliesWithTracking } from '@/lib/simulationEngine';
 import type { ChannelId } from '@/types/likhi';
 
 export async function POST(
@@ -38,7 +38,7 @@ export async function POST(
     isUser: true
   });
 
-  const replies = generateAgentReplies(session, targetChannel, text.trim());
+  const replies = await generateAgentRepliesWithTracking(session, targetChannel, text.trim());
   session.messages.push(...replies);
   saveSessions(sessions);
 

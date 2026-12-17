@@ -12,6 +12,9 @@ import {
   getScenarioForDomain,
   getTeamRoster
 } from './scenarios';
+import { AGENT_PERSONAS, buildOrchestratorPrompt } from './personas';
+import { callConfiguredModel } from './aiConnector';
+import { createEmptyTokenSummary, estimateTokens, recordTokenUsage } from './tokenTracker';
 
 function nowTime(): string {
   return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -202,6 +205,7 @@ export function createInitialSession(params: {
     currentMilestoneIndex: 0,
     ktCompleted: false,
     checkpointHistory: [],
+    tokenUsage: createEmptyTokenSummary(),
     artifacts: createInitialArtifacts(scenario, roleFocus),
     messages: [
       {
@@ -349,6 +353,62 @@ export function generateAgentReplies(session: LikhiSession, channel: ChannelId, 
   }
 
   return replies;
+}
+
+export async function generateAgentRepliesWithTracking(
+  session: LikhiSession,
+  channel: ChannelId,
+  userText: string
+) {
+  const activeMilestone = session.milestones[session.currentMilestoneIndex];
+  if (!session.tokenUsage) {
+    session.tokenUsage = createEmptyTokenSummary();
+  }
+
+  if (session.tokenUsage.totalTokens >= session.tokenUsage.hardCapTokens) {
+    return [
+      {
+        id: `msg-${Date.now()}-cap`,
+        channel,
+        personaId: 'mentor' as const,
+        speaker: 'System Governance — Token Hard Cap Reached',
+        time: nowTime(),
+        text: `Hard token cap (${session.tokenUsage.hardCapTokens.toLocaleString()} tokens) reached for this session. Adjust caps or clear/reset usage to continue.`
+      }
+    ];
+  }
+
+  const fallbackReplies = generateAgentReplies(session, channel, userText);
+  const primary = fallbackReplies[0];
+  if (primary) {
+    const persona = primary.personaId ? AGENT_PERSONAS[primary.personaId] : undefined;
+    const sysPrompt = `${buildOrchestratorPrompt(session.profile, session.domain, session.roleFocus, session.scenario)} Persona: ${persona?.label || primary.speaker}. Friction Rule: ${persona?.frictionRule || ''}`;
+    const aiResult = await callConfiguredModel(session.id, sysPrompt, `[Channel: ${channel}] User says: ${userText}`);
+    if (aiResult) {
+      primary.text = aiResult.text;
+      session.tokenUsage = recordTokenUsage(session.tokenUsage, {
+        personaId: primary.personaId || 'stakeholder',
+        channel,
+        milestoneId: activeMilestone.id,
+        inputTokens: aiResult.inputTokens,
+        outputTokens: aiResult.outputTokens
+      });
+      return fallbackReplies;
+    }
+  }
+
+  // Record deterministic/built-in engine token estimates per reply
+  for (const rep of fallbackReplies) {
+    session.tokenUsage = recordTokenUsage(session.tokenUsage, {
+      personaId: rep.personaId || 'stakeholder',
+      channel: rep.channel,
+      milestoneId: activeMilestone.id,
+      inputTokens: estimateTokens(userText),
+      outputTokens: estimateTokens(rep.text)
+    });
+  }
+
+  return fallbackReplies;
 }
 
 export function evaluateMilestoneCheckpoint(session: LikhiSession): CheckpointResult {

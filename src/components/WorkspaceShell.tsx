@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
-import { PanelLeftClose, PanelLeftOpen, Volume2, VolumeX } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { css } from 'styled-system/css';
 import { ttsAdapter } from '@/lib/ttsAdapter';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ChannelId, CheckpointResult, LikhiSession } from '@/types/likhi';
+import { AiSecurityDrawer } from './AiSecurityDrawer';
 import { ArtifactWorkbench } from './ArtifactWorkbench';
 
 const CHANNELS: Array<{ id: ChannelId; label: string }> = [
@@ -36,6 +37,7 @@ export function WorkspaceShell() {
   } = useLikhiStore();
 
   const [draft, setDraft] = useState('');
+  const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
 
   const sendMessageMutation = useMutation({
     mutationFn: async (payload: { channel: ChannelId; text?: string; markKtComplete?: boolean }) => {
@@ -216,6 +218,13 @@ export function WorkspaceShell() {
             </button>
             <button
               type="button"
+              onClick={() => setAiDrawerOpen(true)}
+              className={secondaryBtnStyle}
+            >
+              <ShieldCheck size={13} /> Tokens: {session.tokenUsage?.totalTokens?.toLocaleString() ?? 0}
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveChannel('mentor-coaching')}
               className={secondaryBtnStyle}
             >
@@ -376,6 +385,7 @@ export function WorkspaceShell() {
       </main>
 
       <ArtifactWorkbench />
+      <AiSecurityDrawer open={aiDrawerOpen} onClose={() => setAiDrawerOpen(false)} />
     </div>
   );
 }

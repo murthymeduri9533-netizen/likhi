@@ -5,6 +5,13 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-17
+### Added
+- **Token Consumption Tracking (`src/lib/tokenTracker.ts`):** Tracks input/output/total tokens and estimated cost per persona, channel, milestone, and session with configurable soft/hard caps.
+- **BYO-AI & Local Laptop AI Connector (`src/lib/aiConnector.ts`, `/api/ai/config`, `/api/ai/health`):** Supports encrypted in-memory BYO-AI keys (HTTPS-only) and opt-in loopback (`127.0.0.1` / `localhost`) local AI health checks with graceful fallback.
+- **Zero-Compromise Security (`src/lib/security.ts`):** AES-256-GCM ephemeral secret encryption, secret redaction, SSRF/port hardening, and one-click secret revocation.
+- **Code-Practice Simulator & Future AWS VM Hook (`src/lib/codeSimulator.ts`, `src/lib/vmProvisioner.ts`):** Interactive contract & traceability simulator in Workbench `Code Lab` plus planned AWS VM extensibility hook.
+
 ## [2.0.0] - 2026-12-17
 ### Changed
 - Migrated full-stack application to **Next.js App Router + TypeScript + Panda CSS** (no Tailwind CSS), **Framer Motion**, **Zustand**, and **TanStack Query**.
