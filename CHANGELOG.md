@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-17
+### Changed
+- Redesigned all screens, Panda CSS tokens, scrollbars, and component accents to the new palette: `#1A1A2E` canvas, `#16213E` surfaces, `#0F3460` structural borders, `#E94560` primary CTAs/active accents, and `#F9F9F9` primary ink.
+
 ## [2.2.0] - 2026-12-17
 ### Added
 - **Backend Authentication & Session Cookies (`src/lib/authStore.ts`, `/api/auth/signup`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`):** `scrypt` password hashing, `httpOnly` HMAC-signed session cookies, and persisted user-to-session routing.

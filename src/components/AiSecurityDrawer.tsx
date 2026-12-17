@@ -264,7 +264,7 @@ export function AiSecurityDrawer({ open, onClose }: { open: boolean; onClose: ()
 const overlayStyle = css({
   position: 'fixed',
   inset: 0,
-  bg: 'rgba(0, 15, 35, 0.72)',
+  bg: 'rgba(15, 20, 40, 0.78)',
   zIndex: 50,
   display: 'flex',
   alignItems: 'center',

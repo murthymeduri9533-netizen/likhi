@@ -128,8 +128,8 @@ export function WorkspaceShell() {
                   py: '7px',
                   borderRadius: 'sm',
                   border: '1px solid',
-                  borderColor: activeChannel === ch.id ? 'navy.highlight' : 'transparent',
-                  bg: activeChannel === ch.id ? 'rgba(0, 123, 255, 0.2)' : 'transparent',
+                  borderColor: activeChannel === ch.id ? 'navy.cta' : 'transparent',
+                  bg: activeChannel === ch.id ? 'rgba(233, 69, 96, 0.16)' : 'transparent',
                   color: activeChannel === ch.id ? 'ink.primary' : 'ink.secondary',
                   cursor: 'pointer'
                 })}
@@ -296,9 +296,9 @@ export function WorkspaceShell() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18 }}
                 className={css({
-                  bg: m.isUser ? 'rgba(0, 123, 255, 0.16)' : 'navy.surface',
+                  bg: m.isUser ? 'rgba(233, 69, 96, 0.12)' : 'navy.surface',
                   border: '1px solid',
-                  borderColor: speaking ? 'navy.highlight' : m.isUser ? 'navy.cta' : 'navy.border',
+                  borderColor: speaking ? 'navy.cta' : m.isUser ? 'navy.cta' : 'navy.border',
                   borderRadius: 'md',
                   p: '12px 14px'
                 })}

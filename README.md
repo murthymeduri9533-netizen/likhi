@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.2.0`** — Added split-pane Sign In / Sign Up with `Framer Motion` `layoutId` transitions, `scrypt` password hashing, `httpOnly` HMAC session cookies, and automatic post-login / post-signup routing. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.3.0`** — Redesigned all screens with the `#1A1A2E` / `#16213E` / `#0F3460` / `#E94560` / `#F9F9F9` palette across Panda CSS tokens and components. See [`CHANGELOG.md`](./CHANGELOG.md).

@@ -459,8 +459,8 @@ export function OnboardingFlow({
                           p: '12px',
                           borderRadius: 'md',
                           border: '1px solid',
-                          borderColor: selected ? 'navy.highlight' : 'navy.border',
-                          bg: selected ? 'rgba(0, 123, 255, 0.16)' : 'navy.canvas',
+                          borderColor: selected ? 'navy.cta' : 'navy.border',
+                          bg: selected ? 'rgba(233, 69, 96, 0.14)' : 'navy.canvas',
                           cursor: 'pointer',
                           transition: 'border-color 0.16s ease'
                         })}
