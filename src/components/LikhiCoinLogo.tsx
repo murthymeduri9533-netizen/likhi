@@ -7,13 +7,20 @@ import { motion } from 'framer-motion';
  * Animates with a smooth roll from the back side (rotateY: 180 -> 0) on mount
  * and rolls 360deg on hover.
  */
-export function LikhiCoinLogo({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
-  const dim = size === 'lg' ? 104 : 60;
-  const logoH = size === 'lg' ? '26px' : '15px';
-  const rim = size === 'lg' ? '5px solid #FFFFFF' : '3px solid #FFFFFF';
+export function LikhiCoinLogo({
+  size = 'lg',
+  variant = 'both'
+}: {
+  size?: 'xl' | 'lg' | 'sm';
+  variant?: 'emblem' | 'wordmark' | 'both';
+}) {
+  const dim = size === 'xl' ? 140 : size === 'lg' ? 104 : 56;
+  const logoH = size === 'xl' ? '72px' : size === 'lg' ? '26px' : '15px';
+  const wordmarkW = size === 'xl' ? '104px' : 'auto';
+  const rim = size === 'sm' ? '3px solid #FFFFFF' : '6px solid #FFFFFF';
 
   return (
-    <div style={{ perspective: 900, display: 'inline-block' }}>
+    <div style={{ perspective: 900, display: 'inline-block', flexShrink: 0 }}>
       <motion.div
         initial={{ rotateY: 180, scale: 0.9, opacity: 0 }}
         animate={{ rotateY: 0, scale: 1, opacity: 1 }}
@@ -26,32 +33,40 @@ export function LikhiCoinLogo({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
           border: rim,
           background: 'linear-gradient(145deg, #E6EBF2 0%, #FFFFFF 68%)',
           boxShadow:
-            'inset 0 6px 14px rgba(13, 17, 39, 0.16), inset 0 -3px 8px rgba(255, 255, 255, 0.95), 0 12px 28px rgba(13, 17, 39, 0.18)',
+            'inset 0 6px 14px rgba(13, 17, 39, 0.16), inset 0 -3px 8px rgba(255, 255, 255, 0.95), 0 14px 32px rgba(13, 17, 39, 0.18)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: size === 'lg' ? '4px' : '2px',
-          padding: size === 'lg' ? '8px' : '4px',
+          padding: size === 'xl' ? '14px' : size === 'lg' ? '8px' : '4px',
           transformStyle: 'preserve-3d',
           cursor: 'pointer'
         }}
         title="LIKHI"
       >
-        <img
-          src="/likhi-emblem.png"
-          alt="LIKHI Emblem"
-          style={{ height: logoH, width: 'auto', objectFit: 'contain' }}
-        />
-        <img
-          src="/likhi-wordmark.png"
-          alt="LIKHI"
-          style={{
-            height: logoH,
-            width: 'auto',
-            objectFit: 'contain',
-            filter: 'invert(1) hue-rotate(180deg) contrast(1.15)'
-          }}
-        />
+        {(variant === 'emblem' || variant === 'both') && (
+          <img
+            src="/likhi-emblem.png"
+            alt="LIKHI Emblem"
+            style={{
+              height: variant === 'emblem' ? logoH : size === 'sm' ? '15px' : '26px',
+              width: 'auto',
+              objectFit: 'contain'
+            }}
+          />
+        )}
+        {(variant === 'wordmark' || variant === 'both') && (
+          <img
+            src="/likhi-wordmark.png"
+            alt="LIKHI"
+            style={{
+              width: variant === 'wordmark' ? wordmarkW : 'auto',
+              height: variant === 'wordmark' ? 'auto' : size === 'sm' ? '15px' : '26px',
+              objectFit: 'contain',
+              filter: 'invert(1) hue-rotate(180deg) contrast(1.15)'
+            }}
+          />
+        )}
       </motion.div>
     </div>
   );

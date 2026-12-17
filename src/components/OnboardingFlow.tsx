@@ -232,13 +232,21 @@ export function OnboardingFlow({
     createSessionMutation.mutate();
   };
 
+  const isAuthCard = step === 'auth' || step === 'verify' || step === 'progressive-name';
+
   return (
     <div className={wrapStyle}>
+      {isAuthCard && (
+        <div className={css({ display: 'none', '@media (min-width: 860px)': { display: 'block' } })}>
+          <LikhiCoinLogo variant="emblem" size="xl" />
+        </div>
+      )}
+
       <motion.div
         initial={{ opacity: 0, scale: 0.985, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={TRANSITION}
-        className={step === 'auth' || step === 'verify' || step === 'progressive-name' ? glassCardStyle : wideCardStyle}
+        className={isAuthCard ? glassCardStyle : wideCardStyle}
       >
         {(step === 'profile' || step === 'domain') && (
           <div className={headerRowStyle}>
@@ -265,11 +273,6 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Left-aligned 3D Recessed Circular Coin Logo with Roll-From-Back Animation */}
-              <div className={css({ display: 'flex', justifyContent: 'flex-start', mb: '6px' })}>
-                <LikhiCoinLogo size="lg" />
-              </div>
-
               <div className={css({ textAlign: 'center' })}>
                 <h1 className={titleStyle}>
                   {authMode === 'login' ? 'Welcome back' : 'Create an account'}
@@ -653,6 +656,12 @@ export function OnboardingFlow({
           )}
         </AnimatePresence>
       </motion.div>
+
+      {isAuthCard && (
+        <div className={css({ display: 'none', '@media (min-width: 860px)': { display: 'block' } })}>
+          <LikhiCoinLogo variant="wordmark" size="xl" />
+        </div>
+      )}
     </div>
   );
 }
@@ -684,7 +693,7 @@ const pillInputRaw = {
   outline: 'none'
 };
 
-const wrapStyle = css({ minHeight: '100vh', bg: 'navy.canvas', display: 'flex', alignItems: 'center', justifyContent: 'center', p: '24px' });
+const wrapStyle = css({ minHeight: '100vh', bg: 'navy.canvas', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '44px', flexWrap: 'wrap', p: '24px' });
 const glassCardStyle = css({ maxWidth: '430px', width: '100%', bg: 'rgba(243, 245, 250, 0.85)', backdropFilter: 'blur(14px)', border: '1px solid', borderColor: 'navy.border', borderRadius: '24px', p: '26px', boxShadow: '0 18px 45px rgba(13, 17, 39, 0.08)' });
 const wideCardStyle = css({ maxWidth: '860px', width: '100%', bg: 'navy.surface', border: '1px solid', borderColor: 'navy.border', borderRadius: 'lg', p: '28px' });
 const headerRowStyle = css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', pb: '14px', mb: '18px', borderBottom: '1px solid', borderColor: 'navy.border' });

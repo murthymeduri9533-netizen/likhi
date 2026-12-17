@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.7.0`** — 3D recessed circular `LikhiCoinLogo` with roll-from-back animation (`rotateY: 180 -> 0`) and equal-size side-by-side logos. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.8.0`** — Dual flanking 3D `LikhiCoinLogo` discs (emblem on left, wordmark on right) beside the Login/Signup card. See [`CHANGELOG.md`](./CHANGELOG.md).
