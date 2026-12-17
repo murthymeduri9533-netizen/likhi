@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.0] - 2026-12-17
+### Added
+- Integrated **Pip Login** directly into the Next.js App Router at `/pip-login` (`src/components/pip/*`, `src/app/pip-login/page.tsx`) with Geist / Geist Mono fonts in `public/fonts/`, so it builds and runs natively alongside LIKHI without Vite/Rolldown AppLocker blocks.
+- Added direct **Try Pip Robot Login** link on `/` and `/screens`.
+
 ## [3.9.0] - 2026-12-17
 ### Added
 - Added `pip-login/` — exact Vite + React 19 + TypeScript port of **Pip Login** (1080x1080 stage, 14-second loop, 19x14 LED-matrix robot face, live interactive mode, and Geist / Geist Mono fonts).

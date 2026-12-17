@@ -4,8 +4,9 @@ import { css } from 'styled-system/css';
 
 const SCREEN_GROUPS = [
   {
-    group: 'Authentication & Verification (14)',
+    group: 'Authentication & Verification (15)',
     items: [
+      { label: 'Pip Robot Login (Animated)', href: '/pip-login' },
       { label: 'Login v1', href: '/auth/login-v1' },
       { label: 'Login v2', href: '/auth/login-v2' },
       { label: 'Login with App Bar', href: '/auth/login-appbar' },
