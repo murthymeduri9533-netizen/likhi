@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.8.0`** — High-contrast dark-background `LIKHI` logo (`public/likhi-logo.jpg` & `src/app/icon.jpg`) with clean login card without duplicate text. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.9.0`** — Updated both Login and Workspace views with the new LIKHI emblem (`public/likhi-emblem.png`, `src/app/icon.png`) and wordmark (`public/likhi-wordmark.png`). See [`CHANGELOG.md`](./CHANGELOG.md).

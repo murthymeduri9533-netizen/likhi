@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-17
+### Changed
+- Updated both Login/Signup and Workspace Sidebar to use the new transparent LIKHI emblem (`public/likhi-emblem.png` + `src/app/icon.png`) and LIKHI wordmark (`public/likhi-wordmark.png` in `#0D1127` pill).
+
 ## [2.8.0] - 2026-12-17
 ### Changed
 - Replaced login logo with the high-contrast dark-background `LIKHI` logo (`public/likhi-logo.jpg` & `src/app/icon.jpg`) inside a rounded `#0D1127` frame, and removed the duplicate `LIKHI` text label below it.
