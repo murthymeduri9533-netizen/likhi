@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.3.0`** — Unified 3-method Auth (OTP + Email/Password + Social OAuth), silent `401` refresh (`src/lib/authClient.ts`), Account Security tab, API contract (`docs/AUTH_API_CONTRACT.md`), and `Sinistre` / `Cinzel` `LIKHI` logo typography. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.4.0`** — Self-hosted authentic **Sinistre** display font (`public/fonts/Sinistre-*.woff2`) for the `LIKHI` company name + **Open Sans** UI typography. See [`CHANGELOG.md`](./CHANGELOG.md).

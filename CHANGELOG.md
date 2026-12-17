@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.4.0] - 2026-12-17
+### Added
+- Self-hosted the authentic **Sinistre** typeface (`public/fonts/Sinistre-Regular.woff2`, `public/fonts/Sinistre-Bold.woff2`) via `@font-face` in `src/app/globals.css` so the `LIKHI` company name renders in the exact Sinistre display style.
+
 ## [3.3.0] - 2026-12-17
 ### Added
 - **Unified Entry Auth (`OnboardingFlow.tsx`):** Phone/Email OTP (with 6-digit split inputs, clipboard paste, 30s countdown, Edit Email/Phone, HTTP 429 rate-limit handling), Email+Password, and Social Login (`Google` / `Apple` with HTTP 409 conflict linking), plus Progressive Onboarding (`Full Name`).
