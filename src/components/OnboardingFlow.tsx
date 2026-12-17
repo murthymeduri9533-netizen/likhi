@@ -423,11 +423,6 @@ export function OnboardingFlow({
                     </button>
                   </>
                 )}
-                <div className={css({ mt: '8px' })}>
-                  <a href="/pip-login" className={linkBtnStyle}>
-                    Try Pip Robot Login
-                  </a>
-                </div>
               </div>
             </motion.form>
           )}
