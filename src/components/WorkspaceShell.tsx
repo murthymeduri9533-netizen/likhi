@@ -10,7 +10,6 @@ import { useLikhiStore } from '@/store/likhiStore';
 import type { ChannelId, CheckpointResult, LikhiSession } from '@/types/likhi';
 import { AiSecurityDrawer } from './AiSecurityDrawer';
 import { ArtifactWorkbench } from './ArtifactWorkbench';
-import { LikhiWordmark } from './LikhiWordmark';
 
 const CHANNELS: Array<{ id: ChannelId; label: string }> = [
   { id: 'kt-hub', label: 'KT & Alignment Hub' },
@@ -99,10 +98,7 @@ export function WorkspaceShell() {
       >
         <div className={css({ p: '14px 16px', borderBottom: '1px solid', borderColor: 'navy.border' })}>
           <div className={css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center' })}>
-            <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '6px' })}>
-              <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '26px', height: 'auto', objectFit: 'contain' })} />
-              <LikhiWordmark compact />
-            </div>
+            <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '34px', height: 'auto', objectFit: 'contain' })} />
             <span className={css({ fontSize: '11px', fontWeight: 700, color: 'navy.highlight', border: '1px solid', borderColor: 'navy.border', px: '7px', py: '1px', borderRadius: 'sm' })}>
               {session.roleFocus}
             </span>

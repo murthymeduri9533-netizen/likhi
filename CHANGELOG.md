@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-17
+### Changed
+- Removed `LikhiWordmark` across all screens and unified branding to the single LIKHI emblem logo (`public/likhi-emblem.png` and `src/app/icon.png`).
+
 ## [3.0.0] - 2026-12-17
 ### Added
 - Built 27 complete App Router UI screens + `/screens` directory using reusable `ScreenShell`, `AuthTemplates`, and `WizardTemplates`:

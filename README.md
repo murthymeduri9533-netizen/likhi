@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.0.0`** — Complete 27-screen UI suite (Auth v1/v2/AppBar/Multi-Step, Profile, Settings, Pricing, FAQ, Help Center, 3 Wizards, Dialogs, Status & Error pages) browsable at `/screens`. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.1.0`** — Unified single LIKHI emblem logo (`public/likhi-emblem.png` & `src/app/icon.png`) across all 27+ screens. See [`CHANGELOG.md`](./CHANGELOG.md).

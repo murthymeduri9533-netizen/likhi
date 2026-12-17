@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
-import { LikhiWordmark } from '@/components/LikhiWordmark';
 
 const TRANSITION = { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -41,9 +40,8 @@ export function CenteredScreen({
           boxShadow: '0 18px 45px rgba(13, 17, 39, 0.08)'
         })}
       >
-        <div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', mb: '14px' })}>
-          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '64px', height: 'auto' })} />
-          <LikhiWordmark />
+        <div className={css({ display: 'flex', justifyContent: 'center', mb: '14px' })}>
+          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '72px', height: 'auto' })} />
         </div>
         {children}
       </motion.div>
@@ -79,9 +77,8 @@ export function SplitScreen({
           justifyContent: 'space-between'
         })}
       >
-        <div className={css({ display: 'flex', alignItems: 'center', gap: '10px' })}>
-          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '40px', height: 'auto' })} />
-          <LikhiWordmark compact />
+        <div className={css({ display: 'flex', alignItems: 'center' })}>
+          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '44px', height: 'auto' })} />
         </div>
         <div className={css({ maxWidth: '420px', my: '40px' })}>
           <h2 className={css({ fontSize: '28px', fontWeight: 800, lineHeight: 1.2, m: 0, color: '#FDFCFB' })}>
@@ -146,9 +143,8 @@ export function AppBarShell({
           flexWrap: 'wrap'
         })}
       >
-        <Link href="/" className={css({ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' })}>
-          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '32px', height: 'auto' })} />
-          <LikhiWordmark compact />
+        <Link href="/" className={css({ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' })}>
+          <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '36px', height: 'auto' })} />
         </Link>
         <nav className={css({ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '13px', fontWeight: 600 })}>
           <Link href="/" className={navLinkStyle}>Simulator</Link>

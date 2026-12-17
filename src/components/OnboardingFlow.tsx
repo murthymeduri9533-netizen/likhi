@@ -9,7 +9,6 @@ import { evaluatePasswordRules } from '@/lib/passwordRules';
 import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ExperienceLevel, LikhiSession, RoleFocus, UserProfile } from '@/types/likhi';
-import { LikhiWordmark } from './LikhiWordmark';
 
 const TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -231,14 +230,13 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Centered LIKHI Emblem + Vector Wordmark */}
-              <div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', mb: '4px' })}>
+              {/* Centered Single LIKHI Emblem Logo */}
+              <div className={css({ display: 'flex', justifyContent: 'center', mb: '4px' })}>
                 <img
                   src="/likhi-emblem.png"
-                  alt="LIKHI Emblem"
-                  className={css({ width: '84px', height: 'auto', objectFit: 'contain' })}
+                  alt="LIKHI Logo"
+                  className={css({ width: '88px', height: 'auto', objectFit: 'contain' })}
                 />
-                <LikhiWordmark />
               </div>
 
               <div className={css({ textAlign: 'center', mb: '2px' })}>
