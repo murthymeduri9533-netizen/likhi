@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.1.0`** — Unified single LIKHI emblem logo (`public/likhi-emblem.png` & `src/app/icon.png`) across all 27+ screens. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.2.0`** — Configured **Open Sans** typography via `next/font/google` and Panda CSS tokens across all screens. See [`CHANGELOG.md`](./CHANGELOG.md).

@@ -28,7 +28,7 @@ export default defineConfig({
           }
         },
         fonts: {
-          sans: { value: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+          sans: { value: 'var(--font-open-sans), "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
           mono: { value: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace' }
         },
         radii: {
