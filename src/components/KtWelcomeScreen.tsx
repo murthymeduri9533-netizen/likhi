@@ -58,6 +58,31 @@ export function KtWelcomeScreen() {
           </span>
         </div>
 
+        {/* Assigned Skill Set Banner */}
+        {session.profile.targetSkills.length > 0 && (
+          <div className={css({ mb: '18px', p: '12px 14px', borderRadius: 'md', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' })}>
+            <span className={css({ fontSize: '12px', fontWeight: 700, color: 'ink.primary' })}>
+              Project Tailored To Your Skills:
+            </span>
+            {session.profile.targetSkills.map((skill) => (
+              <span
+                key={skill}
+                className={css({
+                  fontSize: '11.5px',
+                  fontWeight: 600,
+                  px: '10px',
+                  py: '3px',
+                  borderRadius: '999px',
+                  bg: 'rgba(35, 65, 118, 0.1)',
+                  color: 'navy.cta'
+                })}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* 3 Guided Cards: Company Brief, System KT, Team Roster */}
         <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', mb: '22px' })}>
           <div className={cardStyle}>

@@ -283,9 +283,73 @@ export function getAssignedTooling(): ToolAssignment[] {
   ];
 }
 
-export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceLevel): Milestone[] {
+export function tailorScenarioToSkills(
+  base: ScenarioConfig,
+  targetSkills: string[] = []
+): ScenarioConfig {
+  const cleanSkills = targetSkills.map((s) => s.trim()).filter(Boolean);
+  if (cleanSkills.length === 0) return base;
+
+  const skillSummary = cleanSkills.slice(0, 5).join(', ');
+  return {
+    ...base,
+    ktBrief: {
+      systemLandscape: [...base.ktBrief.systemLandscape],
+      businessDrivers: [
+        ...base.ktBrief.businessDrivers,
+        `Skill-Aligned Delivery Focus: ${skillSummary}`
+      ],
+      simulatedAssumptions: [
+        ...base.ktBrief.simulatedAssumptions,
+        `Project tailored to practitioner skills: ${skillSummary}`
+      ]
+    }
+  };
+}
+
+export function getMilestones(
+  roleFocus: RoleFocus,
+  experienceLevel: ExperienceLevel,
+  targetSkills: string[] = []
+): Milestone[] {
+  const applySkillTailoring = (items: Milestone[]): Milestone[] => {
+    const cleanSkills = targetSkills.map((s) => s.trim()).filter(Boolean);
+    if (cleanSkills.length === 0) return items;
+
+    const joined = cleanSkills.join(' ').toLowerCase();
+    const skillLabel = cleanSkills.slice(0, 4).join(', ');
+
+    return items.map((m, idx) => {
+      if (idx === 0) {
+        return {
+          ...m,
+          objective: `${m.objective} (Tailored to your skills: ${skillLabel}.)`
+        };
+      }
+      if (idx === 1 && /sql|data|api|integration|use case|bpmn|process|requirement/.test(joined)) {
+        return {
+          ...m,
+          objective: `${m.objective} Focus heavily on ${cleanSkills.filter((s) => /sql|data|api|integration|use case|bpmn|process|requirement/i.test(s)).slice(0, 3).join(', ') || skillLabel}.`
+        };
+      }
+      if (idx === 2 && /raid|risk|budget|scrum|agile|sprint|jira|change|governance/.test(joined)) {
+        return {
+          ...m,
+          objective: `${m.objective} Apply ${cleanSkills.filter((s) => /raid|risk|budget|scrum|agile|sprint|jira|change|governance/i.test(s)).slice(0, 3).join(', ') || skillLabel}.`
+        };
+      }
+      if (idx === items.length - 1 && /uat|test|qa|defect|release|go-live/.test(joined)) {
+        return {
+          ...m,
+          objective: `${m.objective} Validate with ${cleanSkills.filter((s) => /uat|test|qa|defect|release|go-live/i.test(s)).slice(0, 3).join(', ') || skillLabel}.`
+        };
+      }
+      return m;
+    });
+  };
+
   if (experienceLevel === 'Interview-Focused') {
-    return [
+    return applySkillTailoring([
       {
         id: 'M1',
         title: 'Behavioral & Stakeholder Conflict Round',
@@ -304,11 +368,11 @@ export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceL
         objective: 'Defend scope, RAID, or requirements decisions under executive scrutiny.',
         passBar: 80
       }
-    ];
+    ]);
   }
 
   if (roleFocus === 'PM') {
-    return [
+    return applySkillTailoring([
       {
         id: 'M1',
         title: 'KT Alignment, Kick-Off MoM & Initial RAID Baseline',
@@ -333,11 +397,11 @@ export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceL
         objective: 'Drive defect triage, UAT sign-off criteria, and Go/No-Go steering readiness.',
         passBar: 80
       }
-    ];
+    ]);
   }
 
   if (roleFocus === 'BOTH') {
-    return [
+    return applySkillTailoring([
       {
         id: 'M1',
         title: 'KT Alignment, Elicitation & Scope Baseline',
@@ -362,10 +426,10 @@ export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceL
         objective: 'Verify RTM test coverage, UAT sign-off, and executive Go/No-Go readiness.',
         passBar: 80
       }
-    ];
+    ]);
   }
 
-  return [
+  return applySkillTailoring([
     {
       id: 'M1',
       title: 'KT Alignment, Stakeholder Elicitation & Kick-Off MoM',
@@ -390,5 +454,5 @@ export function getMilestones(roleFocus: RoleFocus, experienceLevel: ExperienceL
       objective: 'Assess a late requirement change, update versioned specs (v1.0 -> v1.1), and support QA UAT sign-off.',
       passBar: 80
     }
-  ];
+  ]);
 }

@@ -5,6 +5,11 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.14.0] - 2026-12-17
+### Added
+- **Online Role-Based Skill Suggestions (`src/app/api/skills/suggest/route.ts`):** Pulls live role-specific skill suggestions from the public ESCO skills API based on selected Role Focus (`BA`, `PM`, `BOTH`), Domain, and search filter, with graceful offline fallback.
+- **Custom Skill Input & Dynamic Project Assignment (`src/components/OnboardingFlow.tsx`, `src/lib/scenarios.ts`, `src/lib/simulationEngine.ts`, `src/components/KtWelcomeScreen.tsx`):** Users can pick from live online suggestions and/or enter custom skills; the assigned client scenario, KT brief, and milestone objectives are dynamically tailored to those exact skills.
+
 ## [3.13.0] - 2026-12-17
 ### Changed
 - Replaced the post-login multi-select skill checklist with a clean 1-step **Project Alignment Setup** (Domain, Experience Level, Role Focus, and 1 single Focus Area).

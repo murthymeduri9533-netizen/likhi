@@ -10,7 +10,8 @@ import {
   getAssignedTooling,
   getMilestones,
   getScenarioForDomain,
-  getTeamRoster
+  getTeamRoster,
+  tailorScenarioToSkills
 } from './scenarios';
 import { AGENT_PERSONAS, buildOrchestratorPrompt } from './personas';
 import { callConfiguredModel } from './aiConnector';
@@ -186,10 +187,10 @@ export function createInitialSession(params: {
   roleFocus: RoleFocus;
 }): LikhiSession {
   const { profile, domain, roleFocus } = params;
-  const scenario = getScenarioForDomain(domain);
+  const scenario = tailorScenarioToSkills(getScenarioForDomain(domain), profile.targetSkills);
   const team = getTeamRoster(roleFocus, scenario);
   const tooling = getAssignedTooling();
-  const milestones = getMilestones(roleFocus, profile.experienceLevel);
+  const milestones = getMilestones(roleFocus, profile.experienceLevel, profile.targetSkills);
   const pmOrDm = roleFocus === 'BA' ? 'Rohan Deshmukh (PM)' : 'Siddharth Kapoor (Delivery Manager)';
 
   return {
@@ -214,7 +215,7 @@ export function createInitialSession(params: {
         personaId: roleFocus === 'PM' ? 'dm' : 'mentor',
         speaker: roleFocus === 'PM' ? 'Siddharth Kapoor (Delivery Manager) — KT & Alignment' : 'Nandini Rao (Senior BA Mentor) — KT & Alignment',
         time: nowTime(),
-        text: `Welcome ${profile.name} to ${scenario.clientName}. Review the System Landscape, Business Drivers, and Simulated Assumptions in this KT Hub, then mark Knowledge Transfer Complete to align with the team in #live-meet.`
+        text: `Welcome ${profile.name} to ${scenario.clientName}. Your project assignment is tailored to your selected skills (${profile.targetSkills.join(', ')}). Review the System Landscape, Business Drivers, and Simulated Assumptions in this KT Hub, then mark Knowledge Transfer Complete to align with the team in #live-meet.`
       },
       {
         id: 'msg-1',

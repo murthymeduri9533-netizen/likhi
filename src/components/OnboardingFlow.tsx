@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useMutation } from '@tanstack/react-query';
-import { CheckCircle2, Circle, Eye, EyeOff, Lock, Mail, MailCheck, User } from 'lucide-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Circle, Eye, EyeOff, Globe, Lock, Mail, MailCheck, Plus, Search, User, X } from 'lucide-react';
 import { css } from 'styled-system/css';
 import { setAccessToken } from '@/lib/authClient';
 import { evaluatePasswordRules } from '@/lib/passwordRules';
@@ -22,12 +22,7 @@ const DOMAINS = [
   'CUSTOM'
 ];
 
-const FOCUS_AREAS = [
-  'Requirements & Use Cases',
-  'Delivery & RAID Planning',
-  'UAT & Go-Live Readiness',
-  'Mock Interviews'
-];
+// Dynamic role-based skills are fetched from /api/skills/suggest and combined with user-entered skills
 
 export function OnboardingFlow({
   initialStep = 'auth',
@@ -65,10 +60,47 @@ export function OnboardingFlow({
   const [domainChoice, setDomainChoice] = useState('');
   const [customDomain, setCustomDomain] = useState('');
   const [roleFocus, setRoleFocus] = useState<RoleFocus | ''>('');
-  const [focusArea, setFocusArea] = useState('Requirements & Use Cases');
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [customSkillInput, setCustomSkillInput] = useState('');
+  const [skillQuery, setSkillQuery] = useState('');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>('');
   const [interviewScale, setInterviewScale] = useState<'Fresher' | '3+ Years' | ''>('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  const activeDomain = domainChoice === 'CUSTOM' ? customDomain.trim() : domainChoice;
+
+  const skillSuggestionsQuery = useQuery({
+    queryKey: ['skill-suggestions', roleFocus, activeDomain, skillQuery],
+    enabled: step === 'setup' && Boolean(roleFocus),
+    queryFn: async () => {
+      const params = new URLSearchParams({ role: roleFocus || 'BA' });
+      if (activeDomain) params.set('domain', activeDomain);
+      if (skillQuery.trim()) params.set('q', skillQuery.trim());
+      const res = await fetch(`/api/skills/suggest?${params.toString()}`);
+      if (!res.ok) throw new Error('Could not load skill suggestions');
+      return res.json() as Promise<{
+        skills: string[];
+        source: 'online-esco' | 'offline-fallback';
+      }>;
+    },
+    staleTime: 60_000
+  });
+
+  const toggleSkill = (skill: string) => {
+    setSelectedSkills((prev) =>
+      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
+    );
+  };
+
+  const addCustomSkills = () => {
+    const entries = customSkillInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (entries.length === 0) return;
+    setSelectedSkills((prev) => Array.from(new Set([...prev, ...entries])));
+    setCustomSkillInput('');
+  };
 
   const pwEvaluation = evaluatePasswordRules(password);
 
@@ -147,7 +179,7 @@ export function OnboardingFlow({
         name: name.trim(),
         email: email.trim(),
         targetTitle: roleFocus || 'BA / PM',
-        targetSkills: [focusArea],
+        targetSkills: selectedSkills,
         experienceLevel: experienceLevel as ExperienceLevel,
         interviewScale:
           experienceLevel === 'Interview-Focused' ? (interviewScale as 'Fresher' | '3+ Years') : null
@@ -560,34 +592,142 @@ export function OnboardingFlow({
               </div>
 
               <div>
-                <label className={labelStyle}>4. Primary Focus Area (Pick 1)</label>
-                <div className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' })}>
-                  {FOCUS_AREAS.map((area) => {
-                    const active = focusArea === area;
-                    return (
-                      <button
-                        key={area}
-                        type="button"
-                        onClick={() => setFocusArea(area)}
-                        className={css({
-                          textAlign: 'center',
-                          fontSize: '12.5px',
-                          fontWeight: 600,
-                          py: '9px',
-                          px: '10px',
-                          borderRadius: '999px',
-                          border: '1px solid',
-                          borderColor: active ? 'navy.cta' : 'navy.border',
-                          bg: active ? 'navy.cta' : 'navy.canvas',
-                          color: active ? '#FDFCFB' : 'ink.secondary',
-                          cursor: 'pointer'
-                        })}
-                      >
-                        {area}
-                      </button>
-                    );
-                  })}
+                <div className={css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', mb: '6px' })}>
+                  <label className={css({ fontSize: '12.5px', fontWeight: 600, color: 'ink.primary', m: 0 })}>
+                    4. Target Skill Set (Select online suggestions or add your own)
+                  </label>
+                  {roleFocus && (
+                    <span className={css({ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: 'navy.cta' })}>
+                      <Globe size={12} />
+                      {skillSuggestionsQuery.isFetching
+                        ? 'Fetching online suggestions...'
+                        : skillSuggestionsQuery.data?.source === 'online-esco'
+                          ? 'Live online suggestions (ESCO)'
+                          : 'Role-based suggestions'}
+                    </span>
+                  )}
                 </div>
+
+                {!roleFocus ? (
+                  <div className={css({ p: '12px', borderRadius: 'md', bg: 'navy.canvas', border: '1px dashed', borderColor: 'navy.border', fontSize: '12px', color: 'ink.muted' })}>
+                    Select a Primary Role Focus above to pull live role-based skill suggestions, or type your own skills below.
+                  </div>
+                ) : (
+                  <div className={css({ display: 'flex', flexDirection: 'column', gap: '10px' })}>
+                    <div className={css({ position: 'relative' })}>
+                      <Search size={14} className={css({ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'ink.muted', pointerEvents: 'none' })} />
+                      <input
+                        type="text"
+                        value={skillQuery}
+                        onChange={(e) => setSkillQuery(e.target.value)}
+                        placeholder={`Filter online ${roleFocus} skills (e.g., SQL, Agile, Stakeholder, UAT)...`}
+                        className={css({ ...inputRaw, pl: '34px', fontSize: '12.5px', py: '7px' })}
+                      />
+                    </div>
+
+                    <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '7px' })}>
+                      {(skillSuggestionsQuery.data?.skills || []).map((skill) => {
+                        const active = selectedSkills.includes(skill);
+                        return (
+                          <button
+                            key={skill}
+                            type="button"
+                            onClick={() => toggleSkill(skill)}
+                            className={css({
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              py: '6px',
+                              px: '11px',
+                              borderRadius: '999px',
+                              border: '1px solid',
+                              borderColor: active ? 'navy.cta' : 'navy.border',
+                              bg: active ? 'navy.cta' : 'navy.canvas',
+                              color: active ? '#FDFCFB' : 'ink.secondary',
+                              cursor: 'pointer'
+                            })}
+                          >
+                            {active ? `✓ ${skill}` : `+ ${skill}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className={css({ display: 'flex', gap: '8px', mt: '10px' })}>
+                  <input
+                    type="text"
+                    value={customSkillInput}
+                    onChange={(e) => setCustomSkillInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomSkills();
+                      }
+                    }}
+                    placeholder="Or enter custom skill(s), e.g., Salesforce CRM, SQL, JIRA..."
+                    className={css({ ...inputRaw, flex: 1, fontSize: '12.5px', py: '8px' })}
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomSkills}
+                    className={css({
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      px: '14px',
+                      py: '8px',
+                      borderRadius: 'md',
+                      border: '1px solid',
+                      borderColor: 'navy.cta',
+                      bg: 'transparent',
+                      color: 'navy.cta',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap'
+                    })}
+                  >
+                    <Plus size={14} /> Add Skill
+                  </button>
+                </div>
+
+                {selectedSkills.length > 0 && (
+                  <div className={css({ mt: '10px', p: '10px', borderRadius: 'md', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border' })}>
+                    <div className={css({ fontSize: '11.5px', fontWeight: 700, color: 'ink.primary', mb: '6px' })}>
+                      Assigned Project Skill Set ({selectedSkills.length})
+                    </div>
+                    <div className={css({ display: 'flex', flexWrap: 'wrap', gap: '6px' })}>
+                      {selectedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className={css({
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            fontSize: '11.5px',
+                            fontWeight: 600,
+                            px: '10px',
+                            py: '4px',
+                            borderRadius: '999px',
+                            bg: 'rgba(35, 65, 118, 0.12)',
+                            color: 'navy.cta'
+                          })}
+                        >
+                          {skill}
+                          <button
+                            type="button"
+                            onClick={() => toggleSkill(skill)}
+                            aria-label={`Remove ${skill}`}
+                            className={css({ bg: 'transparent', border: 'none', color: 'navy.cta', cursor: 'pointer', p: 0, display: 'inline-flex' })}
+                          >
+                            <X size={12} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
