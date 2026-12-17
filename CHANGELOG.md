@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.1] - 2026-12-17
+### Changed
+- Applied exact neumorphic recessed styling (`border-radius: 112px`, `background: #e0e0e0`, `box-shadow: inset 22px 22px 44px #868686, inset -22px -22px 44px #ffffff`) to `LikhiCoinLogo`.
+
 ## [3.8.0] - 2026-12-17
 ### Changed
 - Positioned two `LikhiCoinLogo` (`size="xl"`) discs symmetrically on the **left** (`variant="emblem"`) and **right** (`variant="wordmark"`) sides of the Login / Sign Up card instead of stacking above the form.

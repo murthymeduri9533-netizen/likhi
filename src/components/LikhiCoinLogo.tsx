@@ -14,10 +14,13 @@ export function LikhiCoinLogo({
   size?: 'xl' | 'lg' | 'sm';
   variant?: 'emblem' | 'wordmark' | 'both';
 }) {
-  const dim = size === 'xl' ? 140 : size === 'lg' ? 104 : 56;
-  const logoH = size === 'xl' ? '72px' : size === 'lg' ? '26px' : '15px';
-  const wordmarkW = size === 'xl' ? '104px' : 'auto';
-  const rim = size === 'sm' ? '3px solid #FFFFFF' : '6px solid #FFFFFF';
+  const dim = size === 'xl' ? 148 : size === 'lg' ? 112 : 56;
+  const logoH = size === 'xl' ? '74px' : size === 'lg' ? '26px' : '15px';
+  const wordmarkW = size === 'xl' ? '106px' : 'auto';
+  const insetShadow =
+    size === 'sm'
+      ? 'inset 8px 8px 16px #868686, inset -8px -8px 16px #ffffff'
+      : 'inset 22px 22px 44px #868686, inset -22px -22px 44px #ffffff';
 
   return (
     <div style={{ perspective: 900, display: 'inline-block', flexShrink: 0 }}>
@@ -29,11 +32,9 @@ export function LikhiCoinLogo({
         style={{
           width: dim,
           height: dim,
-          borderRadius: '50%',
-          border: rim,
-          background: 'linear-gradient(145deg, #E6EBF2 0%, #FFFFFF 68%)',
-          boxShadow:
-            'inset 0 6px 14px rgba(13, 17, 39, 0.16), inset 0 -3px 8px rgba(255, 255, 255, 0.95), 0 14px 32px rgba(13, 17, 39, 0.18)',
+          borderRadius: '112px',
+          background: '#e0e0e0',
+          boxShadow: insetShadow,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
