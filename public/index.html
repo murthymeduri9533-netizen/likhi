@@ -11,7 +11,7 @@
   <div id="onboarding-view" class="onboarding-wrap">
     <div class="onboarding-card">
       <div class="brand-row">
-        <span class="brand-badge">LIKHI v1.0</span>
+        <span class="brand-badge">LIKHI v1.1</span>
         <span class="brand-sub">Multi-Agent IT Delivery Simulator</span>
       </div>
       <h1>Prepare for Real-World BA &amp; PM Delivery</h1>
@@ -42,22 +42,23 @@
           <div id="role-cards" class="role-grid"></div>
         </div>
 
-        <!-- 3. Target Skill Set -->
+        <!-- 3. Target Skill Set (Multi-select + custom) -->
         <div class="form-group">
-          <label for="skills-input">3. Target Skill Set <span class="req">*</span></label>
+          <label>3. Target Skill Set (Multi-select) <span class="req">*</span></label>
+          <div class="skill-checkbox-grid" id="skill-checkboxes">
+            <label class="skill-check"><input type="checkbox" value="Elicitation &amp; stakeholder interviews" /> Elicitation &amp; stakeholder interviews</label>
+            <label class="skill-check"><input type="checkbox" value="Real-time use cases &amp; functional cases" /> Real-time use cases &amp; functional cases</label>
+            <label class="skill-check"><input type="checkbox" value="BRDs/FRDs &amp; user stories" /> BRDs/FRDs &amp; user stories</label>
+            <label class="skill-check"><input type="checkbox" value="Process mapping (BPMN/UML) &amp; gap analysis" /> Process mapping (BPMN/UML) &amp; gap analysis</label>
+            <label class="skill-check"><input type="checkbox" value="Agile/Scrum or hybrid backlog/sprint/milestone planning" /> Agile/Scrum or hybrid planning</label>
+            <label class="skill-check"><input type="checkbox" value="RAID logs, status reporting &amp; change requests" /> RAID logs, status &amp; change requests</label>
+            <label class="skill-check"><input type="checkbox" value="UAT coordination, steering reviews &amp; go-live readiness" /> UAT, steering reviews &amp; go-live</label>
+          </div>
           <input
             id="skills-input"
             type="text"
-            required
-            placeholder="e.g., Real-time use cases, stakeholder interviews, MoSCoW, RAID &amp; change control, UAT"
+            placeholder="Optional: add custom competencies..."
           />
-          <div class="chip-row" id="skill-chips">
-            <button type="button" class="chip" data-skill="Real-time use cases &amp; functional cases">+ Real-time use cases &amp; functional cases</button>
-            <button type="button" class="chip" data-skill="Stakeholder interviews &amp; negotiation">+ Stakeholder interviews &amp; negotiation</button>
-            <button type="button" class="chip" data-skill="BRDs/FRDs &amp; user stories">+ BRDs/FRDs &amp; user stories</button>
-            <button type="button" class="chip" data-skill="RAID &amp; change control">+ RAID &amp; change control</button>
-            <button type="button" class="chip" data-skill="UAT &amp; go-live readiness">+ UAT &amp; go-live readiness</button>
-          </div>
         </div>
 
         <!-- 4. Experience Level -->
@@ -67,6 +68,11 @@
             <option value="">-- Select Experience Level --</option>
           </select>
           <p id="exp-desc" class="muted-note"></p>
+          <div id="interview-scale-box" class="sub-toggle hidden">
+            <span>Interview Scale <span class="req">*</span>:</span>
+            <label><input type="radio" name="interviewScale" value="Fresher" /> Fresher</label>
+            <label><input type="radio" name="interviewScale" value="3+ Years" /> 3+ Years</label>
+          </div>
         </div>
 
         <div id="onboarding-error" class="error-banner hidden"></div>
@@ -90,14 +96,22 @@
       <div class="sidebar-section">
         <h3>Channels</h3>
         <nav id="channel-list" class="channel-list">
-          <button class="channel-btn active" data-channel="live-meet"># live-meet</button>
+          <button class="channel-btn active" data-channel="live-meet"># live-meet (TTS)</button>
           <button class="channel-btn" data-channel="proj-delivery"># proj-delivery</button>
           <button class="channel-btn" data-channel="email-inbox">Email Inbox</button>
           <button class="channel-btn" data-channel="mom-decisions">MoM &amp; Decisions</button>
           <button class="channel-btn" data-channel="steering-committee">Steering Committee</button>
-          <button class="channel-btn" data-channel="mentor-coaching">Mentor Coaching</button>
+          <button class="channel-btn" data-channel="mentor-coaching">Mentor &amp; Checkpoint</button>
           <button class="channel-btn" data-channel="interview-panel">Interview Panel</button>
         </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>80% Checkpoint Gate</h3>
+        <div class="progress-track">
+          <div id="checkpoint-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="checkpoint-label" class="muted-note">Latest Score: Not evaluated (80% required)</div>
       </div>
 
       <div class="sidebar-section">
@@ -118,6 +132,8 @@
           <p id="milestone-banner" class="milestone-sub"></p>
         </div>
         <div class="header-actions">
+          <label class="tts-toggle"><input type="checkbox" id="tts-auto-toggle" /> Auto-Speak Meet</label>
+          <button id="tts-stop-btn" class="btn-secondary" type="button">Stop Voice</button>
           <button id="hint-btn" class="btn-secondary" type="button">Socratic Hint</button>
           <button id="checkpoint-btn" class="btn-accent" type="button">Run 80% Checkpoint</button>
         </div>
@@ -140,13 +156,16 @@
 
     <aside class="workbench">
       <div class="workbench-header">
-        <h3>Artifacts &amp; Version Control</h3>
+        <h3>Artifacts, Tools &amp; Version Control</h3>
         <div class="tab-bar" id="artifact-tabs">
           <button class="tab-btn active" data-tab="useCases">Use Cases</button>
-          <button class="tab-btn" data-tab="userStories">Stories</button>
+          <button class="tab-btn" data-tab="userStories">Jira Board</button>
+          <button class="tab-btn" data-tab="processFlow">BPMN/UML</button>
           <button class="tab-btn" data-tab="raidLog">RAID</button>
           <button class="tab-btn" data-tab="moms">MoMs</button>
           <button class="tab-btn" data-tab="rtm">RTM</button>
+          <button class="tab-btn" data-tab="uatTrackers">UAT</button>
+          <button class="tab-btn" data-tab="raciMatrix">RACI</button>
           <button class="tab-btn" data-tab="changeRequests">CRs</button>
         </div>
       </div>
@@ -154,6 +173,7 @@
     </aside>
   </div>
 
+  <script src="/ttsAdapter.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

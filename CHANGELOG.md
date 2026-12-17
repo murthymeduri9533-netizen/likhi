@@ -5,6 +5,13 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-17
+### Added
+- Shared schemas in `src/schemas.js` (Artifact Version Control & Milestone Rubric).
+- Separate prompt modules in `src/prompts/orchestrator.js` and `src/prompts/personas.js`.
+- Pluggable TTS voice adapter (`public/ttsAdapter.js`) for Live Meet persona playback.
+- Multi-select target skills, Interview-Focused sub-toggle (`Fresher` / `3+ Years`), Jira-style Kanban board, BPMN/UML flow viewer, UAT & RACI tabs, version history tracking, and 80% checkpoint progress bar.
+
 ## [1.0.0] - 2026-12-17
 ### Added
 - Full-stack Node.js web application (`server.js`, `src/scenarios.js`, `src/simulationEngine.js`) with zero external dependencies.

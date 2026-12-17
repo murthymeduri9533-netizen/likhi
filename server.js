@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { ROLE_DESCRIPTIONS, EXPERIENCE_LEVELS } = require('./src/scenarios');
+const { ARTIFACT_VERSION_SCHEMA } = require('./src/schemas');
 const {
   createInitialSession,
   generateAgentReplies,
@@ -90,6 +91,9 @@ const server = http.createServer(async (req, res) => {
       if (!roleFocus || !ROLE_DESCRIPTIONS[roleFocus]) missing.push('Primary Role Focus');
       if (!targetSkills || !String(targetSkills).trim()) missing.push('Target Skill Set');
       if (!experienceLevel || !String(experienceLevel).trim()) missing.push('Experience Level');
+      if (experienceLevel === 'Interview-Focused' && !interviewerScale) {
+        missing.push('Interview Scale (Fresher or 3+ Years)');
+      }
 
       if (missing.length > 0) {
         return sendJson(res, 400, {
@@ -148,10 +152,24 @@ const server = http.createServer(async (req, res) => {
         }
         const list = session.artifacts[kind];
         const idx = item.id ? list.findIndex((x) => x.id === item.id) : -1;
+        const versionEntry = ARTIFACT_VERSION_SCHEMA.createVersionEntry({
+          version: item.version || 'v0.2',
+          status: item.status || 'In Review',
+          author: 'You',
+          changeSummary: item.changeSummary || 'Updated via Workbench'
+        });
         if (idx >= 0) {
-          list[idx] = { ...list[idx], ...item };
+          const prevHistory = Array.isArray(list[idx].versionHistory) ? list[idx].versionHistory : [];
+          list[idx] = {
+            ...list[idx],
+            ...item,
+            versionHistory: [...prevHistory, versionEntry]
+          };
         } else {
-          list.push(item);
+          list.push({
+            ...item,
+            versionHistory: [versionEntry]
+          });
         }
         saveSessions(sessions);
         return sendJson(res, 200, { artifacts: session.artifacts });

@@ -57,4 +57,4 @@ node tests/smoke.test.js
 
 ## Versioning
 
-Current version: **`v1.0.0`** — Full-stack interactive Node.js + Web UI simulator with strict 4-gate onboarding, multi-channel team dialogue, versioned artifact workbench, and 80% checkpoint evaluation. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v1.1.0`** — Added shared schemas, modular orchestrator/persona prompts, pluggable Live Meet TTS voice adapter, Jira Kanban board, BPMN/UML flow viewer, UAT/RACI tabs, and 80% rubric progress tracking. See [`CHANGELOG.md`](./CHANGELOG.md).

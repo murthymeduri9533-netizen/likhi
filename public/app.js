@@ -12,7 +12,7 @@ const CHANNEL_LABELS = {
   'email-inbox': 'Email Inbox',
   'mom-decisions': 'MoM & Decisions',
   'steering-committee': 'Steering Committee',
-  'mentor-coaching': 'Mentor Coaching',
+  'mentor-coaching': 'Mentor & Checkpoint',
   'interview-panel': 'Interview Panel'
 };
 
@@ -61,17 +61,11 @@ function bindOnboardingEvents() {
     card.classList.add('selected');
   });
 
-  document.getElementById('skill-chips').addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip');
-    if (!chip) return;
-    const input = document.getElementById('skills-input');
-    const val = chip.dataset.skill;
-    input.value = input.value ? `${input.value}, ${val}` : val;
-  });
-
   document.getElementById('exp-select').addEventListener('change', (e) => {
-    const found = state.meta.experienceLevels.find((x) => x.id === e.target.value);
+    const val = e.target.value;
+    const found = state.meta.experienceLevels.find((x) => x.id === val);
     document.getElementById('exp-desc').textContent = found ? found.description : '';
+    document.getElementById('interview-scale-box').classList.toggle('hidden', val !== 'Interview-Focused');
   });
 
   document.getElementById('onboarding-form').addEventListener('submit', async (e) => {
@@ -81,11 +75,21 @@ function bindOnboardingEvents() {
 
     const domain =
       domainSelect.value === 'CUSTOM' ? domainCustom.value.trim() : domainSelect.value;
+    const checkedSkills = Array.from(
+      document.querySelectorAll('#skill-checkboxes input[type="checkbox"]:checked')
+    ).map((cb) => cb.value);
+    const customSkills = document.getElementById('skills-input').value.trim();
+    if (customSkills) checkedSkills.push(customSkills);
+
+    const expLevel = document.getElementById('exp-select').value;
+    const scaleRadio = document.querySelector('input[name="interviewScale"]:checked');
+
     const payload = {
       domain,
       roleFocus: state.selectedRole,
-      targetSkills: document.getElementById('skills-input').value.trim(),
-      experienceLevel: document.getElementById('exp-select').value
+      targetSkills: checkedSkills.join(', '),
+      experienceLevel: expLevel,
+      interviewerScale: scaleRadio ? scaleRadio.value : null
     };
 
     const res = await fetch('/api/sessions', {
@@ -145,7 +149,15 @@ function bindWorkspaceEvents() {
     if (res.ok) {
       state.session = data.session;
       renderFeed();
+      if (document.getElementById('tts-auto-toggle').checked && window.LikhiTTS) {
+        const meetReply = (data.replies || []).find((r) => r.channel === 'live-meet');
+        if (meetReply) window.LikhiTTS.speak(meetReply.text, meetReply.personaId);
+      }
     }
+  });
+
+  document.getElementById('tts-stop-btn').addEventListener('click', () => {
+    if (window.LikhiTTS) window.LikhiTTS.stop();
   });
 
   document.getElementById('hint-btn').addEventListener('click', () => {
@@ -177,6 +189,18 @@ function renderWorkspace() {
   document.getElementById('scenario-title').textContent = `${s.scenario.clientName} — ${s.scenario.projectTitle}`;
   document.getElementById('delivery-model-badge').textContent = s.scenario.deliveryModel;
 
+  const latest = s.checkpointHistory[s.checkpointHistory.length - 1];
+  const bar = document.getElementById('checkpoint-bar');
+  const lbl = document.getElementById('checkpoint-label');
+  if (latest) {
+    bar.style.width = `${latest.score}%`;
+    bar.style.background = latest.passed ? 'var(--accent)' : 'var(--warn)';
+    lbl.textContent = `Latest: ${latest.score}% (${latest.passed ? 'PASSED' : 'Retry needed — 80% bar'})`;
+  } else {
+    bar.style.width = '0%';
+    lbl.textContent = 'Latest Score: Not evaluated (80% required)';
+  }
+
   document.getElementById('tooling-list').innerHTML = s.tooling
     .map((t) => `<li><strong>${t.tool}</strong><span>${t.purpose}</span></li>`)
     .join('');
@@ -207,7 +231,9 @@ function renderFeed() {
           (m) => `
       <div class="msg-card ${m.isUser ? 'user-msg' : ''}">
         <div class="msg-meta">
-          <span class="msg-speaker">${m.speaker}</span>
+          <span class="msg-speaker">${m.speaker}
+            ${!m.isUser ? `<button type="button" class="speak-btn" data-msg-id="${m.id}">Speak</button>` : ''}
+          </span>
           <span class="msg-time">${m.time}</span>
         </div>
         <div class="msg-body">${m.text}</div>
@@ -215,6 +241,14 @@ function renderFeed() {
         )
         .join('')
     : `<p class="muted-note">No messages in ${label} yet. Start the conversation below.</p>`;
+
+  feed.querySelectorAll('.speak-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const msg = msgs.find((m) => m.id === btn.dataset.msgId);
+      if (msg && window.LikhiTTS) window.LikhiTTS.speak(msg.text, msg.personaId);
+    });
+  });
+
   feed.scrollTop = feed.scrollHeight;
 }
 
@@ -222,45 +256,106 @@ function renderArtifacts() {
   const s = state.session;
   const container = document.getElementById('artifact-content');
   const tab = state.activeTab;
-  const items = s.artifacts[tab] || [];
 
+  if (tab === 'processFlow') {
+    const flow = s.artifacts.processFlow;
+    container.innerHTML = `
+      <div class="artifact-card">
+        <strong>${flow.title}</strong>
+        <div style="margin-top:8px">
+          ${flow.nodes
+            .map(
+              (n) => `
+            <div class="flow-node ${n.type}">
+              <strong>Step ${n.step} (${n.lane})</strong>
+              <div>${n.label}</div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'userStories') {
+    const stories = s.artifacts.userStories || [];
+    const cols = ['To Do', 'In Progress', 'In Review', 'Done'];
+    container.innerHTML = `
+      <div class="kanban-grid">
+        ${cols
+          .map((col) => {
+            const items = stories.filter((st) => (st.status || 'To Do') === col);
+            return `
+              <div class="kanban-col">
+                <h4>${col} (${items.length})</h4>
+                ${items
+                  .map(
+                    (st) => `
+                  <div class="artifact-card">
+                    <div class="artifact-card-head"><strong>${st.id}</strong><span class="ver-badge">${st.version || 'v0.1'}</span></div>
+                    <div>${st.narrative}</div>
+                  </div>`
+                  )
+                  .join('') || '<span class="muted-note">Empty</span>'}
+              </div>`;
+          })
+          .join('')}
+      </div>
+      ${renderArtifactForm(tab)}`;
+    bindArtifactForm(tab);
+    return;
+  }
+
+  const items = s.artifacts[tab] || [];
   const cardsHtml = items
     .map((item) => {
-      const id = item.id || item.reqId;
+      const id = item.id || item.reqId || item.deliverable;
       const ver = item.version ? `<span class="ver-badge">${item.version}</span>` : '';
       const summary =
-        item.title || item.narrative || item.description || `${item.brdRef} -> ${item.useCaseId} -> ${item.storyId}`;
+        item.title ||
+        item.description ||
+        (item.brdRef ? `${item.brdRef} -> ${item.useCaseId} -> ${item.storyId}` : `R: ${item.R} | A: ${item.A} | C: ${item.C} | I: ${item.I}`);
       const extra = item.exceptionFlow || item.mitigation || item.decisions || item.testCaseId || item.impact || '';
+      const hist = Array.isArray(item.versionHistory)
+        ? `<div class="ver-history">History: ${item.versionHistory.map((h) => `${h.version} (${h.status})`).join(' -> ')}</div>`
+        : '';
       return `
         <div class="artifact-card">
-          <div class="artifact-card-head">
-            <strong>${id}</strong>
-            ${ver}
-          </div>
+          <div class="artifact-card-head"><strong>${id}</strong>${ver}</div>
           <div>${summary}</div>
           ${extra ? `<p class="muted-note">${extra}</p>` : ''}
+          ${hist}
         </div>`;
     })
     .join('');
 
-  container.innerHTML = `
-    ${cardsHtml || '<p class="muted-note">No entries yet.</p>'}
+  container.innerHTML = `${cardsHtml || '<p class="muted-note">No entries yet.</p>'}${tab !== 'raciMatrix' ? renderArtifactForm(tab) : ''}`;
+  if (tab !== 'raciMatrix') bindArtifactForm(tab);
+}
+
+function renderArtifactForm(tab) {
+  return `
     <form id="artifact-add-form" class="artifact-form">
       <strong>Add / Bump Version (${tab})</strong>
       <input id="art-id" type="text" placeholder="ID (e.g., UC-001 to update, or UC-002 to add)" required />
       <input id="art-ver" type="text" placeholder="Version (e.g., v0.2, v1.0, v1.1)" value="v0.2" />
+      <input id="art-summary" type="text" placeholder="Change summary (e.g., Added async fallback flow)" />
       <textarea id="art-desc" rows="2" placeholder="Description / Flows / Decision / RTM mapping" required></textarea>
       <button type="submit" class="btn-primary">Save Artifact</button>
-    </form>
-  `;
+    </form>`;
+}
 
-  document.getElementById('artifact-add-form').addEventListener('submit', async (e) => {
+function bindArtifactForm(tab) {
+  const form = document.getElementById('artifact-add-form');
+  if (!form) return;
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('art-id').value.trim();
     const version = document.getElementById('art-ver').value.trim() || 'v0.2';
+    const changeSummary = document.getElementById('art-summary').value.trim() || 'Updated via Workbench';
     const desc = document.getElementById('art-desc').value.trim();
 
-    let item = { id, version, title: desc, description: desc, narrative: desc, decisions: desc };
+    let item = { id, version, status: 'In Review', changeSummary, title: desc, description: desc, narrative: desc, decisions: desc };
     if (tab === 'rtm') {
       item = {
         reqId: id,
