@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIKHI — Multi-Agent BA &amp; PM Delivery Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Strict 4-Gate Onboarding View -->
+  <div id="onboarding-view" class="onboarding-wrap">
+    <div class="onboarding-card">
+      <div class="brand-row">
+        <span class="brand-badge">LIKHI v1.0</span>
+        <span class="brand-sub">Multi-Agent IT Delivery Simulator</span>
+      </div>
+      <h1>Prepare for Real-World BA &amp; PM Delivery</h1>
+      <p class="intro-copy">
+        Work across live meetings, team chat, emails, MoMs, and steering reviews with a cross-functional team
+        (Client Stakeholders, Solution Architect, QA/UAT Lead, Project/Delivery Manager, and Senior Mentor)
+        who challenge assumptions and debate real trade-offs.
+      </p>
+
+      <form id="onboarding-form" class="gate-form">
+        <!-- 1. Domain -->
+        <div class="form-group">
+          <label for="domain-select">1. Domain <span class="req">*</span></label>
+          <select id="domain-select" required>
+            <option value="">-- Select Industry Domain --</option>
+            <option value="Banking / Financial Services">Banking / Financial Services</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Retail / E-commerce">Retail / E-commerce</option>
+            <option value="Telecom">Telecom</option>
+            <option value="CUSTOM">Other (Specify below)</option>
+          </select>
+          <input id="domain-custom" type="text" class="hidden" placeholder="Enter custom domain (e.g., Insurance, Logistics, EdTech)" />
+        </div>
+
+        <!-- 2. Primary Role Focus -->
+        <div class="form-group">
+          <label>2. Primary Role Focus <span class="req">*</span></label>
+          <div id="role-cards" class="role-grid"></div>
+        </div>
+
+        <!-- 3. Target Skill Set -->
+        <div class="form-group">
+          <label for="skills-input">3. Target Skill Set <span class="req">*</span></label>
+          <input
+            id="skills-input"
+            type="text"
+            required
+            placeholder="e.g., Real-time use cases, stakeholder interviews, MoSCoW, RAID &amp; change control, UAT"
+          />
+          <div class="chip-row" id="skill-chips">
+            <button type="button" class="chip" data-skill="Real-time use cases &amp; functional cases">+ Real-time use cases &amp; functional cases</button>
+            <button type="button" class="chip" data-skill="Stakeholder interviews &amp; negotiation">+ Stakeholder interviews &amp; negotiation</button>
+            <button type="button" class="chip" data-skill="BRDs/FRDs &amp; user stories">+ BRDs/FRDs &amp; user stories</button>
+            <button type="button" class="chip" data-skill="RAID &amp; change control">+ RAID &amp; change control</button>
+            <button type="button" class="chip" data-skill="UAT &amp; go-live readiness">+ UAT &amp; go-live readiness</button>
+          </div>
+        </div>
+
+        <!-- 4. Experience Level -->
+        <div class="form-group">
+          <label for="exp-select">4. Experience Level <span class="req">*</span></label>
+          <select id="exp-select" required>
+            <option value="">-- Select Experience Level --</option>
+          </select>
+          <p id="exp-desc" class="muted-note"></p>
+        </div>
+
+        <div id="onboarding-error" class="error-banner hidden"></div>
+        <button type="submit" class="btn-primary">Launch Project Kick-Off</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Multi-Channel Simulator Workspace -->
+  <div id="workspace-view" class="workspace hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-badge">LIKHI</span>
+          <span id="role-pill" class="pill">BA</span>
+        </div>
+        <div id="scenario-title" class="scenario-title"></div>
+        <div id="delivery-model-badge" class="delivery-badge"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Channels</h3>
+        <nav id="channel-list" class="channel-list">
+          <button class="channel-btn active" data-channel="live-meet"># live-meet</button>
+          <button class="channel-btn" data-channel="proj-delivery"># proj-delivery</button>
+          <button class="channel-btn" data-channel="email-inbox">Email Inbox</button>
+          <button class="channel-btn" data-channel="mom-decisions">MoM &amp; Decisions</button>
+          <button class="channel-btn" data-channel="steering-committee">Steering Committee</button>
+          <button class="channel-btn" data-channel="mentor-coaching">Mentor Coaching</button>
+          <button class="channel-btn" data-channel="interview-panel">Interview Panel</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Assigned Delivery Stack</h3>
+        <ul id="tooling-list" class="compact-list"></ul>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Team Roster</h3>
+        <ul id="team-list" class="compact-list"></ul>
+      </div>
+    </aside>
+
+    <main class="main-feed">
+      <header class="feed-header">
+        <div>
+          <h2 id="active-channel-title"># live-meet</h2>
+          <p id="milestone-banner" class="milestone-sub"></p>
+        </div>
+        <div class="header-actions">
+          <button id="hint-btn" class="btn-secondary" type="button">Socratic Hint</button>
+          <button id="checkpoint-btn" class="btn-accent" type="button">Run 80% Checkpoint</button>
+        </div>
+      </header>
+
+      <div id="message-feed" class="message-feed"></div>
+
+      <form id="composer-form" class="composer">
+        <textarea
+          id="composer-input"
+          rows="3"
+          placeholder="Respond in this channel (ask discovery questions, propose MoSCoW trade-offs, challenge assumptions)..."
+        ></textarea>
+        <div class="composer-actions">
+          <span class="muted-note">Channel: <strong id="composer-channel-label"># live-meet</strong></span>
+          <button type="submit" class="btn-primary">Send Message</button>
+        </div>
+      </form>
+    </main>
+
+    <aside class="workbench">
+      <div class="workbench-header">
+        <h3>Artifacts &amp; Version Control</h3>
+        <div class="tab-bar" id="artifact-tabs">
+          <button class="tab-btn active" data-tab="useCases">Use Cases</button>
+          <button class="tab-btn" data-tab="userStories">Stories</button>
+          <button class="tab-btn" data-tab="raidLog">RAID</button>
+          <button class="tab-btn" data-tab="moms">MoMs</button>
+          <button class="tab-btn" data-tab="rtm">RTM</button>
+          <button class="tab-btn" data-tab="changeRequests">CRs</button>
+        </div>
+      </div>
+      <div id="artifact-content" class="artifact-content"></div>
+    </aside>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

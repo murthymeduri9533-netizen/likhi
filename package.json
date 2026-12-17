@@ -1,0 +1,21 @@
+{
+  "name": "likhi",
+  "version": "1.0.0",
+  "description": "LIKHI — Interactive Multi-Agent BA & PM Delivery Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.test.js"
+  },
+  "keywords": [
+    "business-analyst",
+    "project-manager",
+    "simulator",
+    "multi-agent",
+    "training",
+    "babok",
+    "pmbok",
+    "scrum"
+  ],
+  "license": "MIT"
+}

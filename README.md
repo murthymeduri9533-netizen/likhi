@@ -37,18 +37,24 @@ likhi/
 
 ---
 
-## Quick Start
+## Quick Start (Run the Application)
 
-1. Load [`PROMPT.md`](./PROMPT.md) as the system/orchestrator prompt in your AI assistant or agent runtime.
-2. Start a session — LIKHI will introduce itself and ask for the **4 required onboarding choices**:
-   - **Domain** (e.g., Banking, Healthcare, Retail, Telecom)
-   - **Primary Role Focus** (`BA`, `PM`, or `Both BA + PM`)
-   - **Target Skill Set**
-   - **Experience Level** (`Fresher / Beginner`, `Intermediate`, `Advanced`, `3+ Years Experienced`, or `Interview-Focused`)
-3. Complete the kick-off meeting, produce deliverables using the templates in [`templates/`](./templates/), and pass each milestone checkpoint at **≥ 80%**.
+Requirements: **Node.js 18+** (zero external dependencies).
+
+```bash
+node server.js
+```
+
+Then open **http://localhost:3030** in your browser.
+
+To run the automated API & simulation smoke test:
+
+```bash
+node tests/smoke.test.js
+```
 
 ---
 
 ## Versioning
 
-Current version: **`v0.3.0`** — Added Documentation, Controls, Version Control & Traceability lifecycle rules, plus MoM and RTM templates. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v1.0.0`** — Full-stack interactive Node.js + Web UI simulator with strict 4-gate onboarding, multi-channel team dialogue, versioned artifact workbench, and 80% checkpoint evaluation. See [`CHANGELOG.md`](./CHANGELOG.md).

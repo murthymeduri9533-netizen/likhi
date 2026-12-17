@@ -5,6 +5,16 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-17
+### Added
+- Full-stack Node.js web application (`server.js`, `src/scenarios.js`, `src/simulationEngine.js`) with zero external dependencies.
+- Interactive 3-column multi-channel workspace UI (`public/index.html`, `public/styles.css`, `public/app.js`) featuring:
+  - Strict 4-gate onboarding (no tool selection prompt).
+  - Multi-channel team communication (`#live-meet`, `#proj-delivery`, `Email Inbox`, `MoM & Decisions`, `Steering Committee`, `Mentor Coaching`, `Interview Panel`).
+  - Versioned Artifact Workbench (Use Cases, User Stories, RAID Log, MoMs, RTM, Change Requests).
+  - 80% milestone checkpoint evaluator and mentor coaching loop.
+- Automated smoke test suite (`tests/smoke.test.js`).
+
 ## [0.3.0] - 2026-12-17
 ### Added
 - **Documentation, Controls, Version Control & Traceability** section in `PROMPT.md` covering full artifact lifecycles, scope/schedule/risk/quality controls, and explicit document versioning (`v0.1`, `v0.2`, `v1.0`, `v1.1`).
