@@ -5,6 +5,14 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-17
+### Changed
+- Applied Dopely 549 palette (`#0D1127` canvas, `#0F2052` surface, `#234176` borders/CTAs, `#FDFCFB` primary ink/highlights).
+- Enhanced Login / Sign Up split-pane screen with staggered Framer Motion feature cards, password show/hide toggle, and live animated password rules checklist.
+
+### Added
+- `src/lib/passwordRules.ts` enforcing 8+ chars, uppercase, lowercase, number, and special character on both client and `/api/auth/signup`.
+
 ## [2.3.0] - 2026-12-17
 ### Changed
 - Redesigned all screens, Panda CSS tokens, scrollbars, and component accents to the new palette: `#1A1A2E` canvas, `#16213E` surfaces, `#0F3460` structural borders, `#E94560` primary CTAs/active accents, and `#F9F9F9` primary ink.

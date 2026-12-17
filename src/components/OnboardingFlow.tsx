@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
-import { Lock } from 'lucide-react';
+import { CheckCircle2, Circle, Eye, EyeOff, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { css } from 'styled-system/css';
+import { evaluatePasswordRules } from '@/lib/passwordRules';
 import { EXPERIENCE_OPTIONS, ROLE_CARDS, SKILL_OPTIONS } from '@/lib/scenarios';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ExperienceLevel, LikhiSession, RoleFocus, UserProfile } from '@/types/likhi';
@@ -17,6 +18,12 @@ const DOMAINS = [
   'Retail / E-commerce',
   'Telecom',
   'CUSTOM'
+];
+
+const HERO_HIGHLIGHTS = [
+  { icon: Users, title: 'Multi-Agent Friction', desc: 'Client, Architect, QA & PM/DM debate real trade-offs.' },
+  { icon: Sparkles, title: 'Auto-Aligned Scenarios', desc: 'Locked domain, delivery model, KT & versioned artifacts.' },
+  { icon: ShieldCheck, title: '80% Checkpoint Gate', desc: 'Rubric scoring, Socratic coaching & isolated BYO-AI.' }
 ];
 
 export function OnboardingFlow({
@@ -34,6 +41,7 @@ export function OnboardingFlow({
   const [email, setEmail] = useState(initialUser?.email || '');
   const [name, setName] = useState(initialUser?.name || '');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (initialUser) {
@@ -58,6 +66,8 @@ export function OnboardingFlow({
   const [roleFocus, setRoleFocus] = useState<RoleFocus | ''>('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const pwEvaluation = evaluatePasswordRules(password);
+
   const authMutation = useMutation({
     mutationFn: async () => {
       const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
@@ -79,10 +89,8 @@ export function OnboardingFlow({
       setName(data.user.name);
       setEmail(data.user.email);
       if (authMode === 'login' && data.session) {
-        // Post-Login Route: persisted onboarding complete -> workspace
         setSession(data.session);
       } else {
-        // Post-Signup or incomplete onboarding -> Profile Setup
         setStep('profile');
       }
     },
@@ -123,6 +131,10 @@ export function OnboardingFlow({
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    if (authMode === 'signup' && !pwEvaluation.valid) {
+      setErrorMsg('Please satisfy all password rules before creating your account.');
+      return;
+    }
     authMutation.mutate();
   };
 
@@ -152,11 +164,16 @@ export function OnboardingFlow({
 
   return (
     <div className={wrapStyle}>
-      <div className={cardStyle}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.985, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={TRANSITION}
+        className={cardStyle}
+      >
         <div className={headerRowStyle}>
           <div className={css({ display: 'flex', alignItems: 'center', gap: '10px' })}>
             <span className={badgeStyle}>LIKHI</span>
-            <span className={css({ fontSize: '12px', color: 'navy.highlight', fontWeight: 600 })}>
+            <span className={css({ fontSize: '12px', color: 'navy.highlight', fontWeight: 600, letterSpacing: '0.04em' })}>
               IT DELIVERY SIMULATOR
             </span>
           </div>
@@ -167,8 +184,8 @@ export function OnboardingFlow({
                 className={css({
                   fontSize: '11px',
                   fontWeight: 600,
-                  px: '8px',
-                  py: '3px',
+                  px: '9px',
+                  py: '4px',
                   borderRadius: 'sm',
                   border: '1px solid',
                   borderColor: step === s ? 'navy.highlight' : 'navy.border',
@@ -190,25 +207,52 @@ export function OnboardingFlow({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={TRANSITION}
-              className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', alignItems: 'start' })}
+              className={css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', alignItems: 'stretch' })}
             >
-              {/* Left Split-Pane Context */}
-              <div className={css({ bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '18px' })}>
-                <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'navy.highlight', fontWeight: 600, mb: '10px' })}>
-                  <Lock size={13} /> Encrypted httpOnly Session Auth
+              {/* Left Split-Pane Animated Showcase */}
+              <div className={css({ bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px' })}>
+                <div>
+                  <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'navy.highlight', fontWeight: 600, px: '8px', py: '3px', borderRadius: 'sm', bg: 'navy.surface', border: '1px solid', borderColor: 'navy.border', mb: '12px' })}>
+                    <Lock size={12} /> Encrypted httpOnly Session Auth
+                  </div>
+                  <h1 className={titleStyle}>Master Real-World BA &amp; PM Delivery</h1>
+                  <p className={subStyle}>
+                    Train like you are on a live IT implementation—complete with stakeholder friction, KT alignment, versioned specs, and 80% milestone gates.
+                  </p>
                 </div>
-                <h1 className={titleStyle}>Master Real-World BA &amp; PM Delivery</h1>
-                <p className={subStyle}>
-                  Simulate live client kick-offs, Knowledge Transfer (KT), productive team pushback, versioned artifacts, and 80% milestone gates.
-                </p>
-                <ul className={css({ mt: '14px', pl: '18px', fontSize: '12.5px', color: 'ink.secondary', display: 'flex', flexDirection: 'column', gap: '6px' })}>
-                  <li>Sign Up routes directly into Profile &amp; Domain Auto-Alignment.</li>
-                  <li>Returning Sign In resumes your active workspace automatically.</li>
-                  <li>Zero secret leakage; BYO-AI &amp; Local AI stay isolated per session.</li>
-                </ul>
+
+                <div className={css({ display: 'flex', flexDirection: 'column', gap: '10px' })}>
+                  {HERO_HIGHLIGHTS.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <motion.div
+                        key={item.title}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.22, delay: 0.06 * (idx + 1) }}
+                        className={css({
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '10px',
+                          p: '10px 12px',
+                          borderRadius: 'md',
+                          bg: 'navy.surface',
+                          border: '1px solid',
+                          borderColor: 'navy.border'
+                        })}
+                      >
+                        <Icon size={16} className={css({ color: 'navy.highlight', flexShrink: 0, mt: '2px' })} />
+                        <div>
+                          <div className={css({ fontSize: '12.5px', fontWeight: 700, color: 'ink.primary' })}>{item.title}</div>
+                          <div className={css({ fontSize: '11.5px', color: 'ink.secondary' })}>{item.desc}</div>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Right Auth Form with layoutId Tab Indicator */}
+              {/* Right Auth Form with layoutId Tab Indicator & Live Password Rules */}
               <form onSubmit={handleAuthSubmit} className={formStackStyle}>
                 <div className={css({ display: 'flex', bg: 'navy.canvas', border: '1px solid', borderColor: 'navy.border', borderRadius: 'md', p: '4px', position: 'relative' })}>
                   {(['login', 'signup'] as const).map((m) => (
@@ -222,7 +266,7 @@ export function OnboardingFlow({
                       className={css({
                         flex: 1,
                         position: 'relative',
-                        py: '8px',
+                        py: '9px',
                         fontSize: '13px',
                         fontWeight: 600,
                         bg: 'transparent',
@@ -240,6 +284,8 @@ export function OnboardingFlow({
                             position: 'absolute',
                             inset: 0,
                             bg: 'navy.cta',
+                            border: '1px solid',
+                            borderColor: 'navy.highlight',
                             borderRadius: 'sm',
                             zIndex: -1
                           })}
@@ -251,7 +297,7 @@ export function OnboardingFlow({
                 </div>
 
                 {authMode === 'signup' && (
-                  <div>
+                  <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={TRANSITION}>
                     <label className={labelStyle}>Full Name</label>
                     <input
                       className={inputStyle}
@@ -261,7 +307,7 @@ export function OnboardingFlow({
                       placeholder="e.g., Ananya Rao"
                       required
                     />
-                  </div>
+                  </motion.div>
                 )}
 
                 <div>
@@ -279,19 +325,97 @@ export function OnboardingFlow({
 
                 <div>
                   <label className={labelStyle}>Password</label>
-                  <input
-                    className={inputStyle}
-                    type="password"
-                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    required
-                  />
+                  <div className={css({ position: 'relative' })}>
+                    <input
+                      className={css({ ...inputRaw, pr: '38px' })}
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={authMode === 'signup' ? 'Create a strong password' : 'Enter your password'}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className={css({
+                        position: 'absolute',
+                        right: '10px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        bg: 'transparent',
+                        border: 'none',
+                        color: 'ink.secondary',
+                        cursor: 'pointer',
+                        display: 'inline-flex'
+                      })}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+
+                  {/* Live Animated Password Rules Checklist on Sign Up */}
+                  <AnimatePresence>
+                    {authMode === 'signup' && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={TRANSITION}
+                        className={css({
+                          mt: '10px',
+                          p: '10px 12px',
+                          bg: 'navy.canvas',
+                          border: '1px solid',
+                          borderColor: 'navy.border',
+                          borderRadius: 'md',
+                          overflow: 'hidden'
+                        })}
+                      >
+                        <div className={css({ display: 'flex', justifyContent: 'space-between', fontSize: '11px', mb: '6px', color: 'ink.secondary' })}>
+                          <span>Password Strength</span>
+                          <strong className={css({ color: pwEvaluation.valid ? 'status.pass' : 'ink.primary' })}>
+                            {pwEvaluation.score} / {pwEvaluation.rules.length} rules met
+                          </strong>
+                        </div>
+                        <div className={css({ height: '5px', bg: 'navy.surface', borderRadius: 'sm', overflow: 'hidden', mb: '8px' })}>
+                          <motion.div
+                            animate={{ width: `${(pwEvaluation.score / pwEvaluation.rules.length) * 100}%` }}
+                            transition={{ duration: 0.2 }}
+                            style={{
+                              height: '100%',
+                              background: pwEvaluation.valid ? '#22C55E' : '#FDFCFB'
+                            }}
+                          />
+                        </div>
+                        <div className={css({ display: 'flex', flexDirection: 'column', gap: '4px' })}>
+                          {pwEvaluation.rules.map((r) => (
+                            <div
+                              key={r.id}
+                              className={css({
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                fontSize: '11.5px',
+                                color: r.passed ? 'status.pass' : 'ink.muted',
+                                transition: 'color 0.15s ease'
+                              })}
+                            >
+                              {r.passed ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                              <span>{r.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {errorMsg && <div className={errorStyle}>{errorMsg}</div>}
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.99 }}
                   type="submit"
                   disabled={authMutation.isPending}
                   className={primaryBtnStyle}
@@ -301,7 +425,7 @@ export function OnboardingFlow({
                     : authMode === 'signup'
                       ? 'Create Account & Start Onboarding'
                       : 'Sign In to Workspace'}
-                </button>
+                </motion.button>
               </form>
             </motion.div>
           )}
@@ -459,8 +583,8 @@ export function OnboardingFlow({
                           p: '12px',
                           borderRadius: 'md',
                           border: '1px solid',
-                          borderColor: selected ? 'navy.cta' : 'navy.border',
-                          bg: selected ? 'rgba(233, 69, 96, 0.14)' : 'navy.canvas',
+                          borderColor: selected ? 'navy.highlight' : 'navy.border',
+                          bg: selected ? 'rgba(35, 65, 118, 0.55)' : 'navy.canvas',
                           cursor: 'pointer',
                           transition: 'border-color 0.16s ease'
                         })}
@@ -493,7 +617,7 @@ export function OnboardingFlow({
             </motion.form>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -520,7 +644,7 @@ const wrapStyle = css({
   p: '24px'
 });
 const cardStyle = css({
-  maxWidth: '880px',
+  maxWidth: '900px',
   width: '100%',
   bg: 'navy.surface',
   border: '1px solid',
@@ -535,13 +659,15 @@ const headerRowStyle = css({
   flexWrap: 'wrap',
   gap: '10px',
   pb: '16px',
-  mb: '18px',
+  mb: '20px',
   borderBottom: '1px solid',
   borderColor: 'navy.border'
 });
 const badgeStyle = css({
   bg: 'navy.cta',
   color: 'ink.primary',
+  border: '1px solid',
+  borderColor: 'navy.highlight',
   fontWeight: 700,
   fontSize: '12px',
   px: '9px',
@@ -550,9 +676,9 @@ const badgeStyle = css({
   letterSpacing: '0.06em'
 });
 const stepTrackStyle = css({ display: 'flex', gap: '6px', flexWrap: 'wrap' });
-const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '16px' });
-const titleStyle = css({ fontSize: '20px', fontWeight: 700, m: 0, color: 'ink.primary' });
-const subStyle = css({ fontSize: '13px', color: 'ink.secondary', mt: '4px', mb: 0 });
+const formStackStyle = css({ display: 'flex', flexDirection: 'column', gap: '14px' });
+const titleStyle = css({ fontSize: '21px', fontWeight: 700, m: 0, color: 'ink.primary' });
+const subStyle = css({ fontSize: '13px', color: 'ink.secondary', mt: '6px', mb: 0 });
 const labelStyle = css({ display: 'block', fontSize: '13px', fontWeight: 600, mb: '6px', color: 'ink.primary' });
 const inputStyle = css(inputRaw);
 const chipGridStyle = css({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '6px' });
@@ -579,7 +705,8 @@ const errorStyle = css({
 const primaryBtnStyle = css({
   bg: 'navy.cta',
   color: 'ink.primary',
-  border: 'none',
+  border: '1px solid',
+  borderColor: 'navy.highlight',
   borderRadius: 'md',
   px: '16px',
   py: '10px',

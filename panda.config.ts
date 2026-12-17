@@ -10,16 +10,16 @@ export default defineConfig({
       tokens: {
         colors: {
           navy: {
-            canvas: { value: '#1A1A2E' },
-            surface: { value: '#16213E' },
-            border: { value: '#0F3460' },
-            cta: { value: '#E94560' },
-            highlight: { value: '#F9F9F9' }
+            canvas: { value: '#0D1127' },
+            surface: { value: '#0F2052' },
+            border: { value: '#234176' },
+            cta: { value: '#234176' },
+            highlight: { value: '#FDFCFB' }
           },
           ink: {
-            primary: { value: '#F9F9F9' },
+            primary: { value: '#FDFCFB' },
             secondary: { value: '#CBD5E1' },
-            muted: { value: '#8A99B8' }
+            muted: { value: '#8B9CC4' }
           },
           status: {
             pass: { value: '#22C55E' },

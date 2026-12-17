@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.3.0`** — Redesigned all screens with the `#1A1A2E` / `#16213E` / `#0F3460` / `#E94560` / `#F9F9F9` palette across Panda CSS tokens and components. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.4.0`** — Applied `#0D1127` / `#0F2052` / `#234176` / `#FDFCFB` palette, animated Login/Signup split-pane experience, and live + backend-enforced password complexity rules. See [`CHANGELOG.md`](./CHANGELOG.md).

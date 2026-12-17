@@ -372,10 +372,10 @@ const cardStyle = css({
   p: '10px'
 });
 const verBadgeStyle = css({
-  bg: 'rgba(233, 69, 96, 0.18)',
+  bg: 'rgba(35, 65, 118, 0.55)',
   color: 'navy.highlight',
   border: '1px solid',
-  borderColor: 'navy.cta',
+  borderColor: 'navy.highlight',
   px: '6px',
   py: '1px',
   borderRadius: 'sm',

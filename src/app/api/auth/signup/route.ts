@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser, SESSION_COOKIE_NAME, signAuthToken } from '@/lib/authStore';
+import { evaluatePasswordRules } from '@/lib/passwordRules';
 
 export async function POST(req: NextRequest) {
   try {
@@ -8,9 +9,16 @@ export async function POST(req: NextRequest) {
       email?: string;
       password?: string;
     };
-    if (!name?.trim() || !email?.trim() || !password || password.length < 6) {
+    if (!name?.trim() || !email?.trim() || !password) {
       return NextResponse.json(
-        { error: 'Please provide your full name, valid email, and a password (min 6 characters).' },
+        { error: 'Please provide your full name, valid email, and password.' },
+        { status: 400 }
+      );
+    }
+    const pwCheck = evaluatePasswordRules(password);
+    if (!pwCheck.valid) {
+      return NextResponse.json(
+        { error: 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.' },
         { status: 400 }
       );
     }
