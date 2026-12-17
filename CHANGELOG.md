@@ -5,6 +5,14 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-17
+### Added
+- Built 27 complete App Router UI screens + `/screens` directory using reusable `ScreenShell`, `AuthTemplates`, and `WizardTemplates`:
+  - Auth & Verification (14): Login v1/v2/AppBar, Register v1/v2/Multi-Steps, Forgot Password v1/v2, Reset Password v1/v2, Verify Email v1/v2, Two Steps Auth v1/v2.
+  - User & Info (5): User Profile, Account Settings, Pricing, FAQ, Help Center.
+  - Wizards & Dialogs (4): Checkout Wizard, Property Listing Wizard, Create Deal Wizard, Dialog Examples.
+  - Status & Errors (4): Coming Soon, Under Maintenance, Error 404, Error 401.
+
 ## [2.10.0] - 2026-12-17
 ### Changed
 - Removed `public/likhi-wordmark.png` and replaced it with a crisp vector `LikhiWordmark` component (`src/components/LikhiWordmark.tsx`) matching the exact geometric off-white `LIKHI` + gold `K` stroke + tagline style across Login and Workspace views.

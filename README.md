@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.10.0`** — Vector `LikhiWordmark` component (`src/components/LikhiWordmark.tsx`) paired with `public/likhi-emblem.png` and `src/app/icon.png`. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.0.0`** — Complete 27-screen UI suite (Auth v1/v2/AppBar/Multi-Step, Profile, Settings, Pricing, FAQ, Help Center, 3 Wizards, Dialogs, Status & Error pages) browsable at `/screens`. See [`CHANGELOG.md`](./CHANGELOG.md).
