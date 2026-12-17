@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-17
+### Changed
+- Redesigned auth flow into a clean **New User ("Create an account")** -> **6-digit "Check your email"** verification step -> **Profile Setup**, and **Existing User ("Welcome back")** login screen.
+
 ## [2.4.0] - 2026-12-17
 ### Changed
 - Applied Dopely 549 palette (`#0D1127` canvas, `#0F2052` surface, `#234176` borders/CTAs, `#FDFCFB` primary ink/highlights).

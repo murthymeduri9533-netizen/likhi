@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v2.4.0`** — Applied `#0D1127` / `#0F2052` / `#234176` / `#FDFCFB` palette, animated Login/Signup split-pane experience, and live + backend-enforced password complexity rules. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v2.5.0`** — Added "Create an account" (New User) with 6-digit email verification & password rules, plus "Welcome back" (Existing User) login flow. See [`CHANGELOG.md`](./CHANGELOG.md).

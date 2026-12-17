@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
 
     const user = createUser(name, email, password);
     const token = signAuthToken(user.email);
-    const res = NextResponse.json({ user, session: null }, { status: 201 });
+    const verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+    const res = NextResponse.json({ user, session: null, verificationCode }, { status: 201 });
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
