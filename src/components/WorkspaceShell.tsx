@@ -98,11 +98,27 @@ export function WorkspaceShell() {
       >
         <div className={css({ p: '14px 16px', borderBottom: '1px solid', borderColor: 'navy.border' })}>
           <div className={css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center' })}>
-            <div className={css({ display: 'inline-flex', alignItems: 'center', gap: '8px' })}>
-              <img src="/likhi-emblem.png" alt="LIKHI" className={css({ width: '30px', height: 'auto', objectFit: 'contain' })} />
-              <div className={css({ bg: '#0D1127', borderRadius: 'sm', px: '7px', py: '4px', display: 'inline-flex' })}>
-                <img src="/likhi-wordmark.png" alt="LIKHI" className={css({ width: '74px', height: 'auto', objectFit: 'contain' })} />
-              </div>
+            <div
+              className={css({
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                px: '10px',
+                py: '5px',
+                borderRadius: '999px',
+                bg: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(255, 255, 255, 0.95)',
+                boxShadow: '0 6px 16px rgba(13, 17, 39, 0.12)'
+              })}
+            >
+              <img src="/likhi-emblem.png" alt="LIKHI" className={css({ height: '24px', width: 'auto', objectFit: 'contain' })} />
+              <img
+                src="/likhi-wordmark.png"
+                alt="LIKHI"
+                style={{ filter: 'invert(1) hue-rotate(180deg) contrast(1.15)' }}
+                className={css({ height: '24px', width: 'auto', objectFit: 'contain' })}
+              />
             </div>
             <span className={css({ fontSize: '11px', fontWeight: 700, color: 'navy.highlight', border: '1px solid', borderColor: 'navy.border', px: '7px', py: '1px', borderRadius: 'sm' })}>
               {session.roleFocus}

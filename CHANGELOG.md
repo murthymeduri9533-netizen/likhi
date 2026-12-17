@@ -5,6 +5,10 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.6.0] - 2026-12-17
+### Changed
+- Placed both `likhi-emblem.png` and `likhi-wordmark.png` side by side at equal height inside a left-aligned, white, round glassmorphic container with layered depth shadow in both Login and Workspace views.
+
 ## [3.5.0] - 2026-12-17
 ### Changed
 - Removed **Continue with Apple** and **Phone / Email OTP** login tabs; kept Email + Password (with Google OAuth).

@@ -264,29 +264,33 @@ export function OnboardingFlow({
               onSubmit={handleAuthSubmit}
               className={formStackStyle}
             >
-              {/* Side-by-Side Emblem + Uploaded Wordmark Logo */}
-              <div className={css({ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', mb: '4px' })}>
-                <img
-                  src="/likhi-emblem.png"
-                  alt="LIKHI Emblem"
-                  className={css({ width: '58px', height: 'auto', objectFit: 'contain' })}
-                />
+              {/* Left-aligned White Glassmorphic Round Container with Both Logos Side by Side (Same Size) */}
+              <div className={css({ display: 'flex', justifyContent: 'flex-start', mb: '6px' })}>
                 <div
                   className={css({
-                    bg: '#0D1127',
-                    borderRadius: '14px',
-                    px: '14px',
-                    py: '8px',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 4px 14px rgba(13, 17, 39, 0.14)'
+                    gap: '10px',
+                    px: '16px',
+                    py: '8px',
+                    borderRadius: '999px',
+                    bg: 'rgba(255, 255, 255, 0.82)',
+                    backdropFilter: 'blur(16px)',
+                    border: '1px solid rgba(255, 255, 255, 0.95)',
+                    boxShadow:
+                      '0 12px 30px rgba(13, 17, 39, 0.16), 0 3px 8px rgba(13, 17, 39, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.95)'
                   })}
                 >
                   <img
+                    src="/likhi-emblem.png"
+                    alt="LIKHI Emblem"
+                    className={css({ height: '36px', width: 'auto', objectFit: 'contain' })}
+                  />
+                  <img
                     src="/likhi-wordmark.png"
                     alt="LIKHI"
-                    className={css({ width: '150px', height: 'auto', objectFit: 'contain' })}
+                    style={{ filter: 'invert(1) hue-rotate(180deg) contrast(1.15)' }}
+                    className={css({ height: '36px', width: 'auto', objectFit: 'contain' })}
                   />
                 </div>
               </div>

@@ -53,4 +53,4 @@ Then open **http://localhost:3030** in your browser.
 
 ## Versioning
 
-Current version: **`v3.5.0`** — Side-by-side LIKHI emblem + wordmark logo, Email + Password auth, and Continue with Google. See [`CHANGELOG.md`](./CHANGELOG.md).
+Current version: **`v3.6.0`** — Left-aligned white glassmorphic round logo container with equal-size side-by-side LIKHI emblem + wordmark. See [`CHANGELOG.md`](./CHANGELOG.md).
