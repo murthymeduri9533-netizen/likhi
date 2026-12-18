@@ -233,6 +233,19 @@ export interface CheckpointResult {
   timestamp: string;
 }
 
+export interface VdiProvisioning {
+  deviceId: string;
+  corporateEmail: string;
+  tempPassword: string;
+  passwordConfigured: boolean;
+  provisionedApps: Array<{
+    id: string;
+    name: string;
+    category: string;
+    status: 'Provisioned' | 'Active';
+  }>;
+}
+
 export interface LikhiSession {
   id: string;
   createdAt: string;
@@ -245,6 +258,7 @@ export interface LikhiSession {
   milestones: Milestone[];
   currentMilestoneIndex: number;
   ktCompleted: boolean;
+  vdiProvisioning?: VdiProvisioning;
   checkpointHistory: CheckpointResult[];
   tokenUsage: TokenUsageSummary;
   artifacts: {

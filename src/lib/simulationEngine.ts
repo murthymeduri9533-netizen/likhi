@@ -181,6 +181,34 @@ function createInitialArtifacts(scenario: ScenarioConfig, roleFocus: RoleFocus) 
   };
 }
 
+function buildInitialVdiProvisioning(profile: UserProfile, scenario: ScenarioConfig) {
+  const slug = profile.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '') || 'practitioner';
+  const clientSlug = scenario.clientName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 14) || 'likhi';
+  const num = String(Math.floor(1000 + Math.random() * 9000));
+  return {
+    deviceId: `LIKHI-WIN11-VDI-${num}`,
+    corporateEmail: `${slug}@${clientSlug}.sim`,
+    tempPassword: `Lkh#Tmp!${num}`,
+    passwordConfigured: false,
+    provisionedApps: [
+      { id: 'gmail', name: 'Corporate Gmail / WorkMail', category: 'Email & SSO', status: 'Provisioned' as const },
+      { id: 'live-meet', name: 'MS Teams / Live Meet (TTS)', category: 'Meetings', status: 'Provisioned' as const },
+      { id: 'slack', name: 'Slack (#proj-delivery)', category: 'Team Chat', status: 'Provisioned' as const },
+      { id: 'jira', name: 'Jira / Azure DevOps', category: 'Agile Backlog', status: 'Provisioned' as const },
+      { id: 'confluence', name: 'Confluence / Use Cases & MoMs', category: 'Documentation', status: 'Provisioned' as const },
+      { id: 'drawio', name: 'Lucidchart / Draw.io', category: 'BPMN / UML', status: 'Provisioned' as const },
+      { id: 'sheets', name: 'Governance Sheets (RAID/RTM/UAT)', category: 'Controls', status: 'Provisioned' as const },
+      { id: 'codelab', name: 'Dev / API Sandbox Instance', category: 'Code Simulator', status: 'Provisioned' as const }
+    ]
+  };
+}
+
 export function createInitialSession(params: {
   profile: UserProfile;
   domain: string;
@@ -192,6 +220,7 @@ export function createInitialSession(params: {
   const tooling = getAssignedTooling();
   const milestones = getMilestones(roleFocus, profile.experienceLevel, profile.targetSkills);
   const pmOrDm = roleFocus === 'BA' ? 'Rohan Deshmukh (PM)' : 'Siddharth Kapoor (Delivery Manager)';
+  const vdiProvisioning = buildInitialVdiProvisioning(profile, scenario);
 
   return {
     id: `likhi-${Date.now()}`,
@@ -205,6 +234,7 @@ export function createInitialSession(params: {
     milestones,
     currentMilestoneIndex: 0,
     ktCompleted: false,
+    vdiProvisioning,
     checkpointHistory: [],
     tokenUsage: createEmptyTokenSummary(),
     artifacts: createInitialArtifacts(scenario, roleFocus),
@@ -216,6 +246,14 @@ export function createInitialSession(params: {
         speaker: roleFocus === 'PM' ? 'Siddharth Kapoor (Delivery Manager) — KT & Alignment' : 'Nandini Rao (Senior BA Mentor) — KT & Alignment',
         time: nowTime(),
         text: `Welcome ${profile.name} to ${scenario.clientName}. Your project assignment is tailored to your selected skills (${profile.targetSkills.join(', ')}). Review the System Landscape, Business Drivers, and Simulated Assumptions in this KT Hub, then mark Knowledge Transfer Complete to align with the team in #live-meet.`
+      },
+      {
+        id: 'msg-0b',
+        channel: 'email-inbox',
+        personaId: 'pm',
+        speaker: `IT Service Desk — Corporate Provisioning <it-ops@${vdiProvisioning.corporateEmail.split('@')[1]}>`,
+        time: nowTime(),
+        text: `Subject: Laptop & Application Access Activated (${vdiProvisioning.deviceId})\n\nHi ${profile.name},\n\nYour Corporate Windows 11 VDI (${vdiProvisioning.deviceId}) and SSO account (${vdiProvisioning.corporateEmail}) are active. Your provisioned instances—Corporate Gmail, MS Teams/Live Meet, Slack (#proj-delivery), Jira, Confluence, Draw.io, Governance Sheets, and Dev/API Sandbox—are available on your desktop.\n\nPlease review your unread stakeholder emails and join the Kick-Off in Live Meet.`
       },
       {
         id: 'msg-1',

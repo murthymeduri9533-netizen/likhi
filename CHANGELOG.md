@@ -5,6 +5,12 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.15.0] - 2026-12-18
+### Added
+- **IT Laptop & Corporate SSO Provisioning (`src/components/VdiProvisioningScreen.tsx`, `src/app/api/sessions/[id]/vdi-setup/route.ts`):** Assigns a simulated Corporate Windows 11 VDI (`LIKHI-WIN11-VDI-*`), corporate email, one-time temporary password, and provisioned application list (Gmail, MS Teams/Live Meet, Slack, Jira, Confluence, Draw.io, Governance Sheets, Dev/API Sandbox). Users verify the temporary password and set their permanent corporate SSO password before booting the desktop.
+### Changed
+- **Virtual Windows PC Desktop (`src/components/WorkspaceShell.tsx`):** Replaced the 3-column dashboard with a full-viewport Windows 11-style Virtual Desktop featuring desktop shortcut icons, draggable/minimizable/maximizable multi-app windows (Corporate Gmail, Live Meet with participant tiles & TTS, Slack, Jira Kanban Board, Confluence Use Cases & MoMs, Draw.io BPMN, Governance Sheets, Code Lab, and Mentor/80% Gate), Start Menu, and Windows Taskbar.
+
 ## [3.14.0] - 2026-12-17
 ### Added
 - **Online Role-Based Skill Suggestions (`src/app/api/skills/suggest/route.ts`):** Pulls live role-specific skill suggestions from the public ESCO skills API based on selected Role Focus (`BA`, `PM`, `BOTH`), Domain, and search filter, with graceful offline fallback.
