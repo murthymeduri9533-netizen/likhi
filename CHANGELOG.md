@@ -5,6 +5,13 @@ All notable changes to **LIKHI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.16.0] - 2026-12-18
+### Added
+- **Real Gmail API Integration (`src/lib/gmailVault.ts`, `src/app/api/integrations/gmail/*`):** Added server-side in-memory OAuth token vault and HTTPS Gmail REST API routes (`status`, `auth`, `callback`, `connect`, `messages`, `send`) to sync and send real Gmail messages securely without exposing tokens in logs or client storage.
+- **Faithful Gmail Client (`src/components/GmailApp.tsx`):** Built a Gmail-style UI inside the Virtual PC with Search, Compose modal, Inbox/Starred/Sent folders, star toggles, reading pane with inline Reply, and one-click Real Gmail connection.
+### Fixed
+- **Window Dragging & Layout (`src/components/WorkspaceShell.tsx`):** Switched window dragging to `useDragControls()` bound exclusively to the title bar so text selection, inputs, buttons, and scrollbars inside app windows work smoothly.
+
 ## [3.15.0] - 2026-12-18
 ### Added
 - **IT Laptop & Corporate SSO Provisioning (`src/components/VdiProvisioningScreen.tsx`, `src/app/api/sessions/[id]/vdi-setup/route.ts`):** Assigns a simulated Corporate Windows 11 VDI (`LIKHI-WIN11-VDI-*`), corporate email, one-time temporary password, and provisioned application list (Gmail, MS Teams/Live Meet, Slack, Jira, Confluence, Draw.io, Governance Sheets, Dev/API Sandbox). Users verify the temporary password and set their permanent corporate SSO password before booting the desktop.

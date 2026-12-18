@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState, type ReactNode } from 'react';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
 import {
   Award,
@@ -29,6 +29,7 @@ import { ttsAdapter } from '@/lib/ttsAdapter';
 import { useLikhiStore } from '@/store/likhiStore';
 import type { ChannelId, CheckpointResult, LikhiSession } from '@/types/likhi';
 import { AiSecurityDrawer } from './AiSecurityDrawer';
+import { GmailApp } from './GmailApp';
 import { LikhiCoinLogo } from './LikhiCoinLogo';
 import { VdiProvisioningScreen } from './VdiProvisioningScreen';
 
@@ -90,9 +91,9 @@ export function WorkspaceShell() {
         id: app.id,
         title: app.label,
         isOpen: app.id === 'gmail' || app.id === 'live-meet',
-        isMinimized: false,
-        isMaximized: app.id === 'live-meet',
-        zIndex: idx + 10,
+        isMinimized: app.id === 'live-meet',
+        isMaximized: app.id === 'gmail',
+        zIndex: app.id === 'gmail' ? 25 : idx + 10,
         x: app.defaultPos.x,
         y: app.defaultPos.y
       };
@@ -109,7 +110,6 @@ export function WorkspaceShell() {
   const [channelDrafts, setChannelDrafts] = useState<Record<string, string>>({});
   const [slackChannel, setSlackChannel] = useState<'proj-delivery' | 'steering-committee'>('proj-delivery');
   const [mentorChannel, setMentorChannel] = useState<'mentor-coaching' | 'interview-panel'>('mentor-coaching');
-  const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<'raidLog' | 'rtm' | 'uatTrackers' | 'raciMatrix' | 'changeRequests'>('raidLog');
   const [docTab, setDocTab] = useState<'useCases' | 'moms'>('useCases');
 
@@ -292,8 +292,6 @@ export function WorkspaceShell() {
 
   const activeMilestone = session.milestones[session.currentMilestoneIndex];
   const latestCheckpoint = session.checkpointHistory[session.checkpointHistory.length - 1];
-  const emails = session.messages.filter((m) => m.channel === 'email-inbox');
-  const activeEmail = emails.find((e) => e.id === selectedEmailId) || emails[0];
   const liveMeetMsgs = session.messages.filter((m) => m.channel === 'live-meet');
   const slackMsgs = session.messages.filter((m) => m.channel === slackChannel);
   const mentorMsgs = session.messages.filter((m) => m.channel === mentorChannel);
@@ -331,49 +329,12 @@ export function WorkspaceShell() {
   const renderAppBody = (id: AppId) => {
     if (id === 'gmail') {
       return (
-        <div className={css({ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '12px', height: '100%', minHeight: 0 })}>
-          <div className={css({ borderRight: '1px solid', borderColor: 'navy.border', pr: '10px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' })}>
-            <div className={css({ fontSize: '11px', fontWeight: 700, color: 'ink.muted', textTransform: 'uppercase', mb: '4px' })}>
-              Inbox ({session.vdiProvisioning?.corporateEmail})
-            </div>
-            {emails.map((em) => {
-              const selected = activeEmail?.id === em.id;
-              return (
-                <button
-                  key={em.id}
-                  type="button"
-                  onClick={() => setSelectedEmailId(em.id)}
-                  className={css({
-                    textAlign: 'left',
-                    p: '9px 10px',
-                    borderRadius: 'md',
-                    border: '1px solid',
-                    borderColor: selected ? 'navy.cta' : 'navy.border',
-                    bg: selected ? 'rgba(35, 65, 118, 0.1)' : 'navy.canvas',
-                    cursor: 'pointer'
-                  })}
-                >
-                  <div className={css({ fontSize: '12px', fontWeight: 700, color: 'ink.primary', truncate: true })}>{em.speaker}</div>
-                  <div className={css({ fontSize: '11px', color: 'ink.muted', mt: '2px' })}>{em.time}</div>
-                </button>
-              );
-            })}
-          </div>
-          <div className={css({ display: 'flex', flexDirection: 'column', minHeight: 0 })}>
-            <div className={css({ flex: 1, overflowY: 'auto', p: '12px', bg: 'navy.canvas', borderRadius: 'md', border: '1px solid', borderColor: 'navy.border', mb: '10px' })}>
-              {activeEmail ? (
-                <>
-                  <div className={css({ fontSize: '13px', fontWeight: 700, color: 'navy.cta', mb: '6px' })}>{activeEmail.speaker}</div>
-                  <div className={css({ fontSize: '11.5px', color: 'ink.muted', mb: '10px' })}>To: {session.vdiProvisioning?.corporateEmail} • {activeEmail.time}</div>
-                  <div className={css({ fontSize: '13px', color: 'ink.primary', whiteSpace: 'pre-wrap', lineHeight: 1.6 })}>{activeEmail.text}</div>
-                </>
-              ) : (
-                <div className={css({ fontSize: '12.5px', color: 'ink.muted' })}>Select an email to read.</div>
-              )}
-            </div>
-            {renderChannelComposer('email-inbox', 'Reply or send formal stakeholder email...')}
-          </div>
-        </div>
+        <GmailApp
+          session={session}
+          onSendSimulated={async (channel, text) => {
+            await sendMessageMutation.mutateAsync({ channel, text });
+          }}
+        />
       );
     }
 
@@ -812,57 +773,18 @@ export function WorkspaceShell() {
         {DESKTOP_APPS.map((app) => {
           const win = windows[app.id];
           if (!win.isOpen || win.isMinimized) return null;
-          const Icon = app.icon;
           return (
-            <motion.div
+            <DesktopWindow
               key={app.id}
-              drag={!win.isMaximized}
-              dragMomentum={false}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.16 }}
-              onMouseDown={() => focusApp(app.id)}
-              style={{
-                zIndex: win.zIndex,
-                ...(win.isMaximized
-                  ? { left: 108, top: 14, right: 14, bottom: 62 }
-                  : { left: win.x, top: win.y, width: 'min(860px, calc(100vw - 130px))', height: 'min(580px, calc(100vh - 96px))' })
-              }}
-              className={windowFrameStyle}
+              app={app}
+              win={win}
+              onFocus={() => focusApp(app.id)}
+              onMinimize={() => toggleMinimize(app.id)}
+              onMaximize={() => toggleMaximize(app.id)}
+              onClose={() => closeApp(app.id)}
             >
-              {/* Window Title Bar */}
-              <div
-                onDoubleClick={() => toggleMaximize(app.id)}
-                className={windowTitleBarStyle}
-              >
-                <div className={css({ display: 'flex', alignItems: 'center', gap: '8px' })}>
-                  <span
-                    className={css({ width: '20px', height: '20px', borderRadius: '5px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF' })}
-                    style={{ backgroundColor: app.color }}
-                  >
-                    <Icon size={12} />
-                  </span>
-                  <span className={css({ fontSize: '12.5px', fontWeight: 700, color: 'ink.primary' })}>{win.title}</span>
-                </div>
-                <div className={css({ display: 'flex', alignItems: 'center', gap: '4px' })}>
-                  <button type="button" onClick={() => toggleMinimize(app.id)} aria-label="Minimize" className={winCtrlBtnStyle}>
-                    <Minimize2 size={13} />
-                  </button>
-                  <button type="button" onClick={() => toggleMaximize(app.id)} aria-label="Maximize" className={winCtrlBtnStyle}>
-                    <Maximize2 size={13} />
-                  </button>
-                  <button type="button" onClick={() => closeApp(app.id)} aria-label="Close" className={winCtrlCloseBtnStyle}>
-                    <X size={13} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Window Content */}
-              <div className={css({ flex: 1, p: '14px', overflow: 'hidden', bg: 'navy.surface', display: 'flex', flexDirection: 'column', minHeight: 0 })}>
-                {renderAppBody(app.id)}
-              </div>
-            </motion.div>
+              {renderAppBody(app.id)}
+            </DesktopWindow>
           );
         })}
       </AnimatePresence>
@@ -1151,3 +1073,107 @@ const inputSmallRaw = {
 };
 
 const inputSmallStyle = css(inputSmallRaw);
+
+function DesktopWindow({
+  app,
+  win,
+  onFocus,
+  onMinimize,
+  onMaximize,
+  onClose,
+  children
+}: {
+  app: (typeof DESKTOP_APPS)[number];
+  win: WindowState;
+  onFocus: () => void;
+  onMinimize: () => void;
+  onMaximize: () => void;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const dragControls = useDragControls();
+  const Icon = app.icon;
+
+  return (
+    <motion.div
+      drag={!win.isMaximized}
+      dragControls={dragControls}
+      dragListener={false}
+      dragMomentum={false}
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.16 }}
+      onMouseDown={onFocus}
+      style={{
+        zIndex: win.zIndex,
+        ...(win.isMaximized
+          ? { left: 108, top: 14, right: 14, bottom: 62 }
+          : {
+              left: win.x,
+              top: win.y,
+              width: 'min(900px, calc(100vw - 130px))',
+              height: 'min(600px, calc(100vh - 96px))'
+            })
+      }}
+      className={windowFrameStyle}
+    >
+      <div
+        onPointerDown={(e) => {
+          onFocus();
+          if (!win.isMaximized) dragControls.start(e);
+        }}
+        onDoubleClick={onMaximize}
+        className={windowTitleBarStyle}
+      >
+        <div className={css({ display: 'flex', alignItems: 'center', gap: '8px' })}>
+          <span
+            className={css({
+              width: '20px',
+              height: '20px',
+              borderRadius: '5px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#FFFFFF'
+            })}
+            style={{ backgroundColor: app.color }}
+          >
+            <Icon size={12} />
+          </span>
+          <span className={css({ fontSize: '12.5px', fontWeight: 700, color: 'ink.primary' })}>
+            {win.title}
+          </span>
+        </div>
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className={css({ display: 'flex', alignItems: 'center', gap: '4px' })}
+        >
+          <button type="button" onClick={onMinimize} aria-label="Minimize" className={winCtrlBtnStyle}>
+            <Minimize2 size={13} />
+          </button>
+          <button type="button" onClick={onMaximize} aria-label="Maximize" className={winCtrlBtnStyle}>
+            <Maximize2 size={13} />
+          </button>
+          <button type="button" onClick={onClose} aria-label="Close" className={winCtrlCloseBtnStyle}>
+            <X size={13} />
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={css({
+          flex: 1,
+          p: '12px',
+          overflow: 'hidden',
+          bg: 'navy.surface',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0
+        })}
+      >
+        {children}
+      </div>
+    </motion.div>
+  );
+}
